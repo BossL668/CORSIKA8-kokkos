@@ -10,6 +10,7 @@
 #include <corsika/modules/radio/propagators/NumericalIntegratingPropagator.hpp>
 #include <corsika/modules/radio/propagators/RadioPropagator.hpp>
 #include <corsika/modules/radio/propagators/TabulatedFlatAtmospherePropagator.hpp>
+#include <corsika/modules/radio/propagators/TabulatedSphericalAtmospherePropagator.hpp>
 
 #include <variant>
 
@@ -21,7 +22,8 @@ namespace corsika {
    *
    * Flat mode is the released tabulated propagator. Numerical mode uses the
    * official NumericalIntegratingPropagator and therefore does not construct
-   * a flat table. Both modes use the same environment refractive-index model.
+   * a flat table. Curved mode samples the radial profile and tabulates spherical
+   * straight-ray integrals. All modes use the environment refractive-index model.
    */
   template <typename TEnvironment>
   class ConfigurableRadioPropagator final
@@ -29,6 +31,7 @@ namespace corsika {
     using Base = RadioPropagator<ConfigurableRadioPropagator<TEnvironment>, TEnvironment>;
     using Flat = TabulatedFlatAtmospherePropagator<TEnvironment>;
     using Numerical = NumericalIntegratingPropagator<TEnvironment>;
+    using Curved = TabulatedSphericalAtmospherePropagator<TEnvironment>;
     using SignalPathCollection = typename Base::SignalPathCollection;
 
   public:
@@ -45,7 +48,7 @@ namespace corsika {
                                    Point const& destination);
 
   private:
-    std::variant<std::monostate, Flat, Numerical> implementation_;
+    std::variant<std::monostate, Flat, Numerical, Curved> implementation_;
   };
 
 } // namespace corsika

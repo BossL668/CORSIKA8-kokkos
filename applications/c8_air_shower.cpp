@@ -246,8 +246,7 @@ int main(int argc, char** argv) try {
   std::map<std::string, AtmosphereId> atmosphereChoices{
       {"USStdBK", AtmosphereId::USStdBK}};
   std::string atmosphereName{"USStdBK"};
-  app.add_option("--atmosphere", atmosphereName,
-                 "Five-layer density profile")
+  app.add_option("--atmosphere", atmosphereName, "Five-layer density profile")
       ->check(CLI::IsMember(atmosphereChoices))
       ->default_val("USStdBK")
       ->group("Config");
@@ -272,9 +271,10 @@ int main(int argc, char** argv) try {
       ->default_val("nearest")
       ->group("Radio");
   std::string radioPropagationName{"flat"};
-  app.add_option("--radio-propagator", radioPropagationName,
-                 "Radio path algorithm: flat table or numerical line integration")
-      ->check(CLI::IsMember({"flat", "numerical"}))
+  app.add_option(
+         "--radio-propagator", radioPropagationName,
+         "Radio path algorithm: flat, curved (spherical straight rays), or numerical")
+      ->check(CLI::IsMember({"flat", "curved", "numerical"}))
       ->default_val("flat")
       ->group("Radio");
   double radioNumericalStepM{100.};
@@ -481,12 +481,14 @@ int main(int argc, char** argv) try {
                                       : radio::RefractivityInterpolation::Nearest;
   auto const radioPropagation = radioPropagationName == "numerical"
                                     ? radio::PropagationMode::Numerical
-                                    : radio::PropagationMode::Flat;
+                                    : radioPropagationName == "curved"
+                                          ? radio::PropagationMode::Curved
+                                          : radio::PropagationMode::Flat;
   if (radioPropagation == radio::PropagationMode::Numerical &&
       app["--radio-backend"]->as<std::string>() == "kokkos") {
     CORSIKA_LOG_ERROR(
         "--radio-propagator numerical is available on the native C8 radio path; "
-        "Kokkos currently supports the flat table with selectable interpolation.");
+        "Kokkos supports flat and curved tables with selectable interpolation.");
     return EXIT_FAILURE;
   }
   auto const atmosphereId = atmosphereChoices.at(atmosphereName);
@@ -934,7 +936,7 @@ int main(int argc, char** argv) try {
   // therefore uses a 1 km reference, so its first sampled altitude is exactly 0.
   // Numerical propagation has no flat table and can use the physical surface.
   Point const radioLowerLimit =
-      refractivityTable && radioPropagation == radio::PropagationMode::Flat
+      refractivityTable && radioPropagation != radio::PropagationMode::Numerical
           ? Point(rootCS, 0_m, 0_m, constants::EarthRadius::Mean + 1_km)
           : surface_;
   using RadioPropagatorType = ConfigurableRadioPropagator<EnvType>;
@@ -968,6 +970,7 @@ int main(int argc, char** argv) try {
       app, seed, eMax, beamCode, cut, prod_threshold, heHadronModelThreshold, multithin);
   defaults.atmosphereId_ = atmosphereId;
   defaults.radioRefractivityInterpolation_ = radioInterpolation;
+  defaults.radioPropagationMode_ = radioPropagation;
   auto execution = backend.execution(geometry, defaults, emCascade, emContinuousProposal,
                                      coreas, zhs, heCounted, leIntCounted, output);
 

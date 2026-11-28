@@ -6,7 +6,13 @@
 `c8_air_shower` 应用通过库接口接入输运、调度、环境转换和输出。
 本仓库是独立研究项目，不是 CORSIKA 官方发行版。
 
-## 最新更新（2026-11-25）
+## 最新更新（2026-11-28）
+
+- 新增可选的球面大气射电传播：`--radio-propagator curved`，接入原生与 Kokkos 射电路径。
+  参考 C7/CoREAS 沿直线路径积分的物理定义，采用径向折射率、预积分表和数值积分回退。
+  默认仍为 `flat`。见[模型、使用方式与测试](documentation/spherical_radio_propagation.rst)。
+
+## 更新（2026-11-25）
 
 - 修复分层大气的 Gladstone–Dale 归一化：从所选模型读取海平面密度，在构造每层时直接传入并固定，USStdBK 也使用这一修复。
 - `--refractivity-file` 读取独立折射率表，支持原生 CPU、OpenMP 和 CUDA；输入表后不使用 GD 关系。见[折射率配置](documentation/atmosphere_refractivity.rst)。

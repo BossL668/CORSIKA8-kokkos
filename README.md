@@ -8,7 +8,15 @@ library interfaces for execution, particle scheduling, environment conversion
 and output. This is an independent
 research repository, not an official CORSIKA release.
 
-## Latest changes (2026-11-25)
+## Latest changes (2026-11-28)
+
+- Add optional spherical straight-ray radio propagation with
+  `--radio-propagator curved` on native and Kokkos paths. It uses radial
+  refractivity, precomputed slant integrals and numerical fallback, following
+  the C7/CoREAS curved-atmosphere prescription. The default remains `flat`.
+  See [model, configuration and tests](documentation/spherical_radio_propagation.rst).
+
+## Changes (2026-11-25)
 
 - Normalize layered Gladstone–Dale refractivity with the complete atmosphere's
   sea-level density. Pass the immutable reference density to every layer at

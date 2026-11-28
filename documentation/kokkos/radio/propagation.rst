@@ -7,7 +7,7 @@ radio configuration supplies the optical model needed between an emission
 segment and an observer. Exporting a transport environment therefore does not
 automatically provide a radio propagator for every geometry.
 
-The ordinary ``RadioAccumulator`` supports the flat-atmosphere and homogeneous
+The ordinary ``RadioAccumulator`` supports flat-atmosphere, spherical-atmosphere and homogeneous
 configurations described below. Firn propagation uses separate interfaces under
 ``corsika/kokkos/radio/firn/``. These interfaces share cascade track delivery,
 but do not use the ordinary accumulator's propagation snapshot.
@@ -39,6 +39,10 @@ Supported configurations
      - ``RadioAccumulator`` with
        ``make_homogeneous_radio_config``.
      - Constant refractive index along the entire source–observer path.
+   * - Spherical atmosphere
+     - ``RadioAccumulator`` with ``atmosphere::make_spherical_radio_config``.
+     - Straight rays with radial heights and slant-integrated refractivity.
+       Select ``--radio-propagator curved``; see :doc:`../../spherical_radio_propagation`.
    * - Firn geometrical optics
      - ``CoherentStratifiedGOBackend`` or
        ``IGeometricalOpticsAccumulator``.

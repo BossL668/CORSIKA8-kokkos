@@ -192,6 +192,25 @@ namespace corsika::kokkos::radio {
       auto const index = table.homogeneousRefractiveIndex_;
       return {index * distance / SpeedOfLightMPerS, index, index, distance, emit};
     }
+    if (table.spherical_.cosineCount_) {
+      auto const& g = table.spherical_;
+      ::corsika::radio::SphericalRefractivityView const view{
+          g, table.refractivity_, table.integratedRefractivity_};
+      double const ax = source.x_ - g.centerM_[0], ay = source.y_ - g.centerM_[1],
+                   az = source.z_ - g.centerM_[2];
+      double const bx = destination.x_ - g.centerM_[0],
+                   by = destination.y_ - g.centerM_[1],
+                   bz = destination.z_ - g.centerM_[2];
+      double const excess =
+          ::corsika::radio::sphericalExcessPath(view, ax, ay, az, bx, by, bz);
+      double const ns =
+          1. + ::corsika::radio::sphericalRefractivity(
+                   view, radio_sqrt(ax * ax + ay * ay + az * az) - g.radiusM_);
+      double const nd =
+          1. + ::corsika::radio::sphericalRefractivity(
+                   view, radio_sqrt(bx * bx + by * by + bz * bz) - g.radiusM_);
+      return {(distance + excess) / SpeedOfLightMPerS, ns, nd, distance, emit};
+    }
     auto const source_height =
         (source.z_ - table.minimumHeightM_) * table.inverseStepPerM_;
     auto const destination_height =

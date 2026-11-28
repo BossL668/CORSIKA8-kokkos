@@ -94,7 +94,10 @@ namespace radio_test {
                 offsetof(rr::DeviceObserver, number_of_bins));
   static_assert(offsetof(cr::RadioObserverView, waveformOffset_) ==
                 offsetof(rr::DeviceObserver, waveform_offset));
-  static_assert(sizeof(cr::RadioPropagationView) == sizeof(rr::DevicePropagation));
+  // The new spherical payload is appended; the complete released flat prefix
+  // and every existing member offset remain unchanged.
+  static_assert(offsetof(cr::RadioPropagationView, spherical_) ==
+                sizeof(rr::DevicePropagation));
   static_assert(offsetof(cr::RadioPropagationView, homogeneousRefractiveIndex_) ==
                 offsetof(rr::DevicePropagation, homogeneous_refractive_index));
   static_assert(offsetof(cr::RadioPropagationView, minimumHeightM_) ==

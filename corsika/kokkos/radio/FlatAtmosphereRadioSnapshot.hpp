@@ -12,10 +12,12 @@
 #include <cstdint>
 #include <vector>
 #include <corsika/modules/radio/RadioPropagationOptions.hpp>
+#include <corsika/modules/radio/propagators/SphericalRefractivity.hpp>
 
 namespace corsika::kokkos::radio {
-  /** Host-owned production refractivity table, with nearest-bin lookup and endpoint
-   * extrapolation. A positive homogeneousRefractiveIndex_ selects n R/c instead;
+  /** Host-owned production refractivity table, with selectable lookup and endpoint
+   * extrapolation. spherical_ optionally selects radial heights and slant integrals.
+   * A positive homogeneousRefractiveIndex_ selects n R/c instead;
    * the caller must ensure the complete ray remains in that uniform medium.
    * A firn particle-density snapshot does not provide a curved radio ray model. */
   struct FlatAtmosphereRadioSnapshot {
@@ -36,5 +38,8 @@ namespace corsika::kokkos::radio {
     std::vector<double> integratedRefractivity_{};
     ::corsika::radio::RefractivityInterpolation interpolation_{
         ::corsika::radio::RefractivityInterpolation::Nearest};
+    /** Opt-in spherical geometry. When enabled, integratedRefractivity_ stores
+     * the 2D slant integral instead of the legacy flat vertical integral. */
+    ::corsika::radio::SphericalRefractivityGeometry spherical_{};
   };
 } // namespace corsika::kokkos::radio

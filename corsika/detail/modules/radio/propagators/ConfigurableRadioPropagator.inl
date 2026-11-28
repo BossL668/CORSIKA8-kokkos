@@ -19,6 +19,11 @@ namespace corsika {
       : Base(environment) {
     if (mode == radio::PropagationMode::Numerical) {
       implementation_.template emplace<Numerical>(environment, numericalStep);
+    } else if (mode == radio::PropagationMode::Curved) {
+      implementation_.template emplace<Curved>(
+          environment, upperLimit, lowerLimit, step,
+          Point(environment.getCoordinateSystem(), 0_m, 0_m, 0_m),
+          constants::EarthRadius::Mean, interpolation);
     } else {
       implementation_.template emplace<Flat>(environment, upperLimit, lowerLimit, step,
                                              interpolation);

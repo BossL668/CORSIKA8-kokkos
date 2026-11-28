@@ -30,6 +30,21 @@ namespace corsika::kokkos::radio {
     if (a.fixedPointFieldLimitVPerM_ != b.fixedPointFieldLimitVPerM_) return false;
     if (a.zhsSubtrackRefinement_ != b.zhsSubtrackRefinement_) return false;
     if (a.trackDiagnostics_ != b.trackDiagnostics_) return false;
+    if (a.propagation_.interpolation_ != b.propagation_.interpolation_) return false;
+    auto const& ga = a.propagation_.spherical_;
+    auto const& gb = b.propagation_.spherical_;
+    if (ga.cosineCount_ != gb.cosineCount_) return false;
+    if (ga.cosineCount_) {
+      for (unsigned i = 0; i < 3; ++i)
+        if (ga.centerM_[i] != gb.centerM_[i]) return false;
+      if (ga.radiusM_ != gb.radiusM_ || ga.minimumHeightM_ != gb.minimumHeightM_ ||
+          ga.heightStepM_ != gb.heightStepM_ || ga.integralStepM_ != gb.integralStepM_ ||
+          ga.minimumCosine_ != gb.minimumCosine_ ||
+          ga.fallbackStepM_ != gb.fallbackStepM_ || ga.heightCount_ != gb.heightCount_ ||
+          ga.integralHeightCount_ != gb.integralHeightCount_ ||
+          ga.interpolation_ != gb.interpolation_)
+        return false;
+    }
     if (a.propagation_.homogeneousRefractiveIndex_ !=
         b.propagation_.homogeneousRefractiveIndex_)
       return false;

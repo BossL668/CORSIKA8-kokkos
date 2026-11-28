@@ -36,6 +36,15 @@ flat-atmosphere approximation. The native CPU path additionally supports
 through the spherical atmosphere. This is not a bent-ray solver. Numerical
 propagation is currently rejected by the Kokkos radio backend.
 
+``--radio-propagator curved`` selects the spherical straight-ray model on both
+native and Kokkos radio paths. Like C7/CoREAS's curved treatment, it evaluates
+the height along the source--observer line using the Earth radius and integrates
+``n(h)-1`` along that line. It uses precomputed slant integrals for ordinary
+outward rays, with numerical integration for turning, near-horizontal or
+out-of-table paths. It does not trace refracted, bent rays. The default remains
+``flat``; no automatic zenith-angle switch is made. See
+:doc:`spherical_radio_propagation` for the mathematical model, limits and tests.
+
 ``--radio-refractivity-interpolation nearest`` preserves the default radio
 table lookup. ``linear`` enables the alternative continuous local lookup.
 This selection affects the radio propagation lookup, separately from the

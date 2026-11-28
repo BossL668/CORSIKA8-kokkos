@@ -9,11 +9,19 @@
 
 namespace corsika::kokkos::radio::atmosphere {
   template <typename TEnvironment, typename TCoreasDetector, typename TZhsDetector>
-  RadioConfig make_radio_config(
-      TEnvironment const& environment, Point const& upper_limit, Point const& lower_limit,
-      LengthType const step, TCoreasDetector const& coreas_detector,
-      TZhsDetector const& zhs_detector, bool coreas_enabled, bool zhs_enabled,
-      ::corsika::radio::RefractivityInterpolation interpolation) {
+  RadioConfig make_radio_config(TEnvironment const& environment, Point const& upper_limit,
+                                Point const& lower_limit, LengthType const step,
+                                TCoreasDetector const& coreas_detector,
+                                TZhsDetector const& zhs_detector, bool coreas_enabled,
+                                bool zhs_enabled,
+                                ::corsika::radio::RefractivityInterpolation interpolation,
+                                ::corsika::radio::PropagationMode mode) {
+    if (mode == ::corsika::radio::PropagationMode::Curved)
+      return make_spherical_radio_config(environment, upper_limit, lower_limit, step,
+                                         coreas_detector, zhs_detector, coreas_enabled,
+                                         zhs_enabled, interpolation);
+    if (mode != ::corsika::radio::PropagationMode::Flat)
+      throw std::invalid_argument("Kokkos radio requires flat or curved propagation");
     if (!(step > 0_m)) {
       throw std::invalid_argument("GPU radio propagation table requires a positive step");
     }

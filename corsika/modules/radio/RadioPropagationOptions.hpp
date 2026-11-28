@@ -14,6 +14,6 @@ namespace corsika::radio {
   enum class RefractivityInterpolation : std::uint8_t { Nearest = 0, Linear = 1 };
 
   /** Radio propagation algorithm selected by an application. */
-  enum class PropagationMode : std::uint8_t { Flat = 0, Numerical = 1 };
+  enum class PropagationMode : std::uint8_t { Flat = 0, Numerical = 1, Curved = 2 };
 
 } // namespace corsika::radio

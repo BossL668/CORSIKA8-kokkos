@@ -40,10 +40,11 @@ namespace corsika::kokkos::radio {
   CORSIKA_HOST_DEVICE inline bool make_radio_track_kinematics(
       ::corsika::kokkos::LeptonTransportRecord const& record,
       RadioTrackKinematics& track);
-  /** Evaluate the unchanged straight-ray production propagation model.
+  /** Evaluate the selected straight-ray propagation model.
    * The source must differ from the observer. For a tabulated atmosphere the
    * observer's rounded bin must be in [0, tableSize_); source heights may use
-   * the original endpoint extrapolation. Homogeneous mode needs no table. */
+   * the original endpoint extrapolation. Spherical mode uses radial heights and
+   * a slant integral; homogeneous mode needs no table. */
   CORSIKA_HOST_DEVICE inline RadioSignalPath propagate(RadioPropagationView const& table,
                                                        RadioVector source,
                                                        RadioObserverView const& observer);

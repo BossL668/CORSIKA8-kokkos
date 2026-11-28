@@ -9,6 +9,7 @@ Welcome to the CORSIKA 8 air shower simulation framework.
    readme_link
    kokkos
    atmosphere_refractivity
+   spherical_radio_propagation
    kokkos/index
    output
    particles

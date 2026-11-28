@@ -1,4 +1,21 @@
 # Production projection, an independent production oracle and actual C8 radio modules.
+add_executable (testSphericalRadioProjection testSphericalRadioProjection.cpp
+  SphericalRadioFixture.cpp)
+target_link_libraries (testSphericalRadioProjection PRIVATE CORSIKA8RadioAccumulation
+  CORSIKA8RadioSnapshot Catch2::Catch2WithMain)
+target_compile_definitions (testSphericalRadioProjection PRIVATE
+  REFDATADIR="${PROJECT_SOURCE_DIR}/tests/media")
+corsika_kokkos_device_test (testSphericalRadioProjection testSphericalRadioProjection.cpp)
+if (Kokkos_DEVICES MATCHES "CUDA")
+  target_compile_definitions (testSphericalRadioProjection PRIVATE CORSIKA_RADIO_EXPECT_CUDA)
+elseif (Kokkos_DEVICES MATCHES "OPENMP")
+  target_compile_definitions (testSphericalRadioProjection PRIVATE CORSIKA_RADIO_EXPECT_OPENMP)
+endif ()
+add_test (NAME testSphericalRadioProjection COMMAND testSphericalRadioProjection
+  -o ${PROJECT_BINARY_DIR}/test_outputs/junit-testSphericalRadioProjection.xml -r junit)
+set_tests_properties (testSphericalRadioProjection PROPERTIES LABELS "kokkos;radio;curved"
+  TIMEOUT 300 RUN_SERIAL TRUE PROCESSORS 2 ENVIRONMENT "OMP_NUM_THREADS=2;OMP_PROC_BIND=false")
+
 add_executable (testRadioProjection testRadioProjection.cpp RadioFixture.cpp
   FlatAtmosphereRadioSnapshotHeader.cpp
   RadioAtomicOperationsHeader.cpp

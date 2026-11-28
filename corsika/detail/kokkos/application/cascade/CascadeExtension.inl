@@ -136,12 +136,17 @@ namespace corsika::kokkos::application {
                                            ? "c7-egs4-embedded"
                                            : options.gpuPhysicsSource_;
         config["radio_backend"] = options.radioBackend_;
+        if (defaults.radioPropagationMode_ == ::corsika::radio::PropagationMode::Curved)
+          config["radio_propagator"] = "curved";
         config["clock"] = "steady_clock";
         config["scope"] = "OutputManager startOfShower through endOfShower";
         return config;
       }()) {
     output.add("simulation_timing", timing_);
     if (!options.cudaReplayTapeOut_.empty()) {
+      if (defaults.radioPropagationMode_ == ::corsika::radio::PropagationMode::Curved)
+        throw std::invalid_argument(
+            "legacy decision-replay tapes support only flat radio tables");
       auto const snapshot = diagnostics::make_replay_radio_snapshot(
           geometry.environment_, geometry.injectionPosition_, geometry.surface_,
           geometry.propagationStep_, outputs.coreasDetector_, outputs.zhsDetector_);
@@ -190,9 +195,10 @@ namespace corsika::kokkos::application {
   template <typename TA, typename TX>
   auto CascadeExtension::longitudinalWriter(TA const& axis, TX const& depth) {
     auto const crossings = app_["--profile-crossings"]->as<std::string>();
-    auto const mode = crossings == "original-c8" ? ProfileCrossingMode::OriginalC8
-                      : crossings == "forward"   ? ProfileCrossingMode::Forward
-                                                 : ProfileCrossingMode::Both;
+    auto const mode = crossings == "original-c8"
+                          ? ProfileCrossingMode::OriginalC8
+                          : crossings == "forward" ? ProfileCrossingMode::Forward
+                                                   : ProfileCrossingMode::Both;
     return LongitudinalWriter{axis, depth, mode};
   }
 

@@ -65,6 +65,8 @@ namespace radio_reference {
     double slope_integrated_refractivity_upper{};
     std::vector<double> refractivity{};
     std::vector<double> integrated_refractivity{};
+    // Used by the existing accumulator oracle's selectable-lookup path.
+    bool linear_interpolation{};
   };
 
   struct GpuRadioConfig {

@@ -9,6 +9,7 @@
 
 #include <corsika/kokkos/ScalarPhysicalConstants.hpp>
 #include <corsika/modules/radio/RadioPropagationOptions.hpp>
+#include <corsika/modules/radio/propagators/SphericalRefractivity.hpp>
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
@@ -64,6 +65,7 @@ namespace corsika::kokkos::radio {
     std::uint32_t zhsSubtrackRefinement_{1};
     ::corsika::radio::RefractivityInterpolation interpolation_{
         ::corsika::radio::RefractivityInterpolation::Nearest};
+    ::corsika::radio::SphericalRefractivityGeometry spherical_{};
   };
 
   struct RadioWaveformView {

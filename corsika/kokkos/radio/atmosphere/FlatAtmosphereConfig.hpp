@@ -8,6 +8,7 @@
 #pragma once
 
 #include <corsika/kokkos/radio/RadioConfig.hpp>
+#include <corsika/kokkos/radio/atmosphere/SphericalAtmosphereConfig.hpp>
 #include <corsika/kokkos/radio/ObserverConversion.hpp>
 #include <corsika/framework/core/PhysicalUnits.hpp>
 #include <corsika/framework/geometry/Point.hpp>
@@ -16,7 +17,8 @@
 #include <stdexcept>
 
 namespace corsika::kokkos::radio::atmosphere {
-  /** Export the production flat-atmosphere radio table and observer values.
+  /** Export the selected atmospheric radio table and observer values.
+   * Flat is the default; Curved delegates to the spherical table builder.
    * Both limit points must be expressed in the environment coordinate system.
    * The environment must cover the sampled vertical column, including the lower
    * 1 km margin. This preserves the native discrete integral at all grid steps;
@@ -29,7 +31,8 @@ namespace corsika::kokkos::radio::atmosphere {
       TZhsDetector const& zhs_detector, bool coreas_enabled = true,
       bool zhs_enabled = true,
       ::corsika::radio::RefractivityInterpolation interpolation =
-          ::corsika::radio::RefractivityInterpolation::Nearest);
+          ::corsika::radio::RefractivityInterpolation::Nearest,
+      ::corsika::radio::PropagationMode mode = ::corsika::radio::PropagationMode::Flat);
 } // namespace corsika::kokkos::radio::atmosphere
 
 #include <corsika/detail/kokkos/radio/atmosphere/FlatAtmosphereConfig.inl>

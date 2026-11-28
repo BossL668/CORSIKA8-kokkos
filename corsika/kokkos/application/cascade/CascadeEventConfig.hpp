@@ -39,5 +39,7 @@ namespace corsika::kokkos::application {
     ::corsika::radio::RefractivityInterpolation radioRefractivityInterpolation_{
         ::corsika::radio::RefractivityInterpolation::Nearest};
     CascadeScene scene_{CascadeScene::Atmosphere};
+    ::corsika::radio::PropagationMode radioPropagationMode_{
+        ::corsika::radio::PropagationMode::Flat};
   };
 } // namespace corsika::kokkos::application

@@ -17,6 +17,7 @@ set (test_modules_sources
   testSibyll.cpp
   testEpos.cpp
   testRadio.cpp
+  testSphericalRadio.cpp
   testEMThinning.cpp
   testSophia.cpp
   #testRandom.cpp # temp disable for qgs2 test

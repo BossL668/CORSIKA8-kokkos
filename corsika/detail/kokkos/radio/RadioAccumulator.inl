@@ -188,6 +188,7 @@ namespace corsika::kokkos::radio {
     propagation_.tableSize_ = refractivity_.extent(0);
     propagation_.zhsSubtrackRefinement_ = requested.zhsSubtrackRefinement_;
     propagation_.interpolation_ = requested.propagation_.interpolation_;
+    propagation_.spherical_ = requested.propagation_.spherical_;
     allocateWaveforms(coreasBins_, coreasFixed_, coreasFloating_, coreasWaveforms_,
                       "c8_kokkos_coreas_waveforms");
     allocateWaveforms(zhsBins_, zhsFixed_, zhsFloating_, zhsWaveforms_,
@@ -677,8 +678,7 @@ namespace corsika::kokkos::radio {
     auto counters = counters_;
     Kokkos::parallel_for(
         Coreas && Zhs ? "c8_kokkos_coreas_zhs_direct"
-        : Coreas      ? "c8_kokkos_coreas_direct"
-                      : "c8_kokkos_zhs_direct",
+                      : Coreas ? "c8_kokkos_coreas_direct" : "c8_kokkos_zhs_direct",
         make_bounded_range_policy<256, 2>(execution, pairs),
         KOKKOS_LAMBDA(std::size_t const pair_index) {
           auto const track_index = pair_index / observer_count;
@@ -733,8 +733,7 @@ namespace corsika::kokkos::radio {
       Kokkos::Experimental::UniqueToken<TExecutionSpace> thread_tokens(execution);
       Kokkos::parallel_for(
           Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
-          : Coreas      ? "c8_kokkos_coreas_tiled"
-                        : "c8_kokkos_zhs_tiled",
+                        : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled",
           policy_type(execution, league_size, 1), KOKKOS_LAMBDA(member_type const& team) {
             auto const thread_slot = thread_tokens.acquire();
             auto thread_coreas_waveforms = coreas_waveforms;
@@ -797,9 +796,9 @@ namespace corsika::kokkos::radio {
       auto const team_size = std::min(teamSize_, tile_lanes);
       auto policy = policy_type(execution, league_size, team_size);
       policy.set_scratch_size(0, Kokkos::PerTeam(sizeof(RadioTileScratch)));
-      auto const label = Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
-                         : Coreas      ? "c8_kokkos_coreas_tiled"
-                                       : "c8_kokkos_zhs_tiled";
+      auto const label = Coreas && Zhs
+                             ? "c8_kokkos_coreas_zhs_tiled"
+                             : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled";
 #if defined(KOKKOS_ENABLE_HIP)
       constexpr bool reduce_coreas_counters =
           std::is_same_v<TExecutionSpace, Kokkos::HIP>;
@@ -945,7 +944,34 @@ namespace corsika::kokkos::radio {
         propagation.homogeneousRefractiveIndex_ < 0.)
       throw std::invalid_argument("invalid Kokkos homogeneous radio refractive index");
     bool const homogeneous = propagation.homogeneousRefractiveIndex_ > 0.;
-    if (!homogeneous &&
+    bool const spherical = propagation.spherical_.cosineCount_ != 0;
+    if (spherical) {
+      auto const& g = propagation.spherical_;
+      if (homogeneous || g.cosineCount_ < 4 || g.integralHeightCount_ < 2 ||
+          g.heightCount_ < 11 || g.heightCount_ != propagation.refractivity_.size() ||
+          g.cosineCount_ >
+              propagation.integratedRefractivity_.size() / g.integralHeightCount_ ||
+          g.cosineCount_ * g.integralHeightCount_ !=
+              propagation.integratedRefractivity_.size() ||
+          !std::isfinite(g.radiusM_) || g.radiusM_ <= 0. ||
+          !std::isfinite(g.minimumHeightM_) || g.radiusM_ + g.minimumHeightM_ <= 0. ||
+          !std::isfinite(g.heightStepM_) || g.heightStepM_ <= 0. ||
+          !std::isfinite(g.integralStepM_) || g.integralStepM_ <= 0. ||
+          !std::isfinite(g.minimumCosine_) || g.minimumCosine_ <= 0. ||
+          g.minimumCosine_ >= 1. || !std::isfinite(g.fallbackStepM_) ||
+          g.fallbackStepM_ <= 0.)
+        throw std::invalid_argument("invalid Kokkos spherical-atmosphere radio snapshot");
+      for (double x : g.centerM_)
+        if (!std::isfinite(x))
+          throw std::invalid_argument("nonfinite spherical atmosphere center");
+      for (double value : propagation.refractivity_)
+        if (!std::isfinite(value) || value < 0.)
+          throw std::invalid_argument("invalid spherical refractivity");
+      for (double value : propagation.integratedRefractivity_)
+        if (!std::isfinite(value) || value < 0.)
+          throw std::invalid_argument("invalid spherical refractivity integral");
+    }
+    if (!homogeneous && !spherical &&
         (propagation.refractivity_.size() < 11 ||
          propagation.refractivity_.size() != propagation.integratedRefractivity_.size() ||
          !std::isfinite(propagation.minimumHeightM_) ||
@@ -961,8 +987,17 @@ namespace corsika::kokkos::radio {
             !(observer.durationS_ >= 0.) || !std::isfinite(observer.sampleRateHz_) ||
             !(observer.sampleRateHz_ > 0.) || observer.numberOfBins_ == 0)
           throw std::invalid_argument("invalid Kokkos radio observer");
-        auto const height = (observer.positionM_[2] - propagation.minimumHeightM_) *
-                            propagation.inverseStepPerM_;
+        double height = (observer.positionM_[2] - propagation.minimumHeightM_) *
+                        propagation.inverseStepPerM_;
+        if (spherical) {
+          auto const& g = propagation.spherical_;
+          double r2 = 0.;
+          for (unsigned i = 0; i < 3; ++i) {
+            double const x = observer.positionM_[i] - g.centerM_[i];
+            r2 += x * x;
+          }
+          height = (std::sqrt(r2) - g.radiusM_ - g.minimumHeightM_) / g.heightStepM_;
+        }
         if (!homogeneous &&
             (!std::isfinite(height) || height < 0. ||
              height + 0.5 >= static_cast<double>(propagation.refractivity_.size())))
