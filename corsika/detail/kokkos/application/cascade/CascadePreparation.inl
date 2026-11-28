@@ -95,7 +95,8 @@ namespace corsika::kokkos::application {
       if (event.scene_ == CascadeScene::Atmosphere) {
         config.radio_ = corsika::kokkos::radio::atmosphere::make_radio_config(
             environment, injectionPosition, surface, propagationStep, coreasDetector,
-            zhsDetector, true, event.radioZhsEnabled_);
+            zhsDetector, true, event.radioZhsEnabled_,
+            event.radioRefractivityInterpolation_);
       } else {
         config.radio_ = corsika::kokkos::radio::make_homogeneous_radio_config(
             ice::require_homogeneous_ice(*prepared.environmentStorage_), rootCoordinates,

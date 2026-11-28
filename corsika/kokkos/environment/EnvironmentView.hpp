@@ -34,12 +34,14 @@ namespace corsika::kokkos {
     using node_index_type = typename tree_type::node_index_type;
     using model_view_type = Kokkos::View<EnvironmentModel const*, TMemorySpace>;
     using component_view_type = Kokkos::View<EnvironmentComponent const*, TMemorySpace>;
+    using refractivity_view_type = Kokkos::View<double const*, TMemorySpace>;
 
     EnvironmentView() = default;
 
     /// Bind the already-exported geometry, models and ordered number fractions.
     EnvironmentView(tree_type const& tree, model_view_type const& models,
-                    component_view_type const& composition);
+                    component_view_type const& composition,
+                    refractivity_view_type const& refractiveIndices = {});
 
     KOKKOS_INLINE_FUNCTION tree_type const& getTree() const;
 
@@ -58,11 +60,15 @@ namespace corsika::kokkos {
         std::uint32_t component) const;
     /// Whether the model view has backing storage; no model is evaluated.
     KOKKOS_INLINE_FUNCTION bool hasModelStorage() const;
+    /// Evaluate this node's analytic or tabulated n; invalid queries return NaN.
+    KOKKOS_INLINE_FUNCTION double getRefractiveIndex(node_index_type node,
+                                                     double const (&positionM)[3]) const;
 
   private:
     tree_type tree_;
     model_view_type models_;
     component_view_type composition_;
+    refractivity_view_type refractiveIndices_;
   };
 
 } // namespace corsika::kokkos

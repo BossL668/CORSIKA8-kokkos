@@ -161,6 +161,18 @@ add_library (CORSIKA8::RadioProjection ALIAS CORSIKA8RadioProjection)
 set_target_properties (CORSIKA8RadioProjection PROPERTIES EXPORT_NAME RadioProjection)
 target_link_libraries (CORSIKA8RadioProjection INTERFACE CORSIKA8KokkosData CORSIKA8 Kokkos::kokkos)
 
+# Host-side antenna layout construction is kept separate from the Kokkos radio
+# projection and accumulation targets.  It generates immutable observer
+# positions before a cascade starts and therefore has no device state.
+add_library (CORSIKA8KokkosAntennaLayout radio/AntennaLayout.cpp)
+add_library (CORSIKA8::KokkosAntennaLayout ALIAS CORSIKA8KokkosAntennaLayout)
+set_target_properties (CORSIKA8KokkosAntennaLayout PROPERTIES
+  EXPORT_NAME KokkosAntennaLayout)
+target_compile_features (CORSIKA8KokkosAntennaLayout PUBLIC cxx_std_17)
+target_include_directories (CORSIKA8KokkosAntennaLayout PUBLIC
+  $<BUILD_INTERFACE:${CORSIKA_KOKKOS_ROOT}>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+
 # Production radio storage, host staging and fixed-point endpoint merge.
 add_library (CORSIKA8RadioAccumulation INTERFACE)
 add_library (CORSIKA8::RadioAccumulation ALIAS CORSIKA8RadioAccumulation)
@@ -287,7 +299,7 @@ if (CORSIKA_SANITIZERS_ENABLED)
 endif ()
 
 install (
-  TARGETS CORSIKA8LeptonCascade CORSIKA8HostRadio CORSIKA8RadioAccumulation CORSIKA8RadioSnapshot CORSIKA8RadioProjection CORSIKA8LeptonStatistics CORSIKA8LeptonFront CORSIKA8PhotonCascade CORSIKA8PhotonFront CORSIKA8WavefrontBucketing CORSIKA8PhysicsContext CORSIKA8KokkosRuntime CORSIKA8EnvironmentStorage CORSIKA8ParticleQueues CORSIKA8KokkosScan CORSIKA8KokkosData CORSIKA8KokkosParticleConversion
+  TARGETS CORSIKA8LeptonCascade CORSIKA8HostRadio CORSIKA8RadioAccumulation CORSIKA8RadioSnapshot CORSIKA8RadioProjection CORSIKA8KokkosAntennaLayout CORSIKA8LeptonStatistics CORSIKA8LeptonFront CORSIKA8PhotonCascade CORSIKA8PhotonFront CORSIKA8WavefrontBucketing CORSIKA8PhysicsContext CORSIKA8KokkosRuntime CORSIKA8EnvironmentStorage CORSIKA8ParticleQueues CORSIKA8KokkosScan CORSIKA8KokkosData CORSIKA8KokkosParticleConversion
     CORSIKA8KokkosEnvironment CORSIKA8KokkosModelEvaluation CORSIKA8KokkosEnvironmentSearch
     CORSIKA8NativeTableQueries CORSIKA8EmModels CORSIKA8MoliereInterpolation
     CORSIKA8EmContinuous CORSIKA8EmDiscrete CORSIKA8EmStochastic CORSIKA8EmSelection

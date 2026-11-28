@@ -37,11 +37,11 @@ namespace environment_query_test {
     auto const common = get_root_CoordinateSystem();
     auto const local = make_translation(common, {1_km, -2_km, 3_km});
     Point const center(local, 0_m, 0_m, 0_m);
-    Point const reference(local, 0_m, 0_m, constants::EarthRadius::Mean);
     environment_type environment;
     create_5layer_atmosphere<model_interface_type, extra_type>(
-        environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-        Medium::AirDry1Atm, MagneticFieldVector(local, {20_uT, -30_uT, 40_uT}));
+        environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+        get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+        MagneticFieldVector(local, {20_uT, -30_uT, 40_uT}));
     kokkos::EnvironmentSnapshot<model_interface_type> const snapshot(
         *environment.getUniverse(), common);
     Dataset result;

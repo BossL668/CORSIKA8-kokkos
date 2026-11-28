@@ -23,7 +23,9 @@ namespace corsika::kokkos {
             static_cast<std::uint32_t>(topology.getChildren().size()),
             static_cast<std::uint32_t>(topology.getExclusions().size()),
             static_cast<std::uint32_t>(snapshot.getModels().size()),
-            static_cast<std::uint32_t>(snapshot.getComposition().size())};
+            static_cast<std::uint32_t>(snapshot.getComposition().size()),
+            snapshot.getRefractiveIndices().data(),
+            static_cast<std::uint32_t>(snapshot.getRefractiveIndices().size())};
   }
 
 } // namespace corsika::kokkos

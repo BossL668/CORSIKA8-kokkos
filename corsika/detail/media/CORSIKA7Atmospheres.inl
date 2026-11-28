@@ -9,6 +9,12 @@
 
 namespace corsika {
 
+  inline MassDensityType get_atmosphere_sea_level_density(AtmosphereId const atmId) {
+    auto const& firstLayer =
+        atmosphereParameterList.at(static_cast<std::size_t>(atmId)).front();
+    return firstLayer.offset / firstLayer.scaleHeight;
+  }
+
   template <typename TEnvironmentInterface, template <typename> typename TExtraEnv,
             typename TEnvironment, typename... TArgs>
   void create_5layer_atmosphere(TEnvironment& env, AtmosphereId const atmId,

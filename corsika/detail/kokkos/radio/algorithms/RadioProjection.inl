@@ -167,6 +167,19 @@ namespace corsika::kokkos::radio {
     return true;
   }
 
+  CORSIKA_HOST_DEVICE inline double radio_tabulated_interpolate(double const* values,
+                                                                double const index,
+                                                                double const lowerSlope,
+                                                                double const upperSlope,
+                                                                std::size_t const last) {
+    if (index <= 0.) return values[0] + lowerSlope * index;
+    if (index >= static_cast<double>(last))
+      return values[last] + upperSlope * (index - static_cast<double>(last));
+    auto const lower = static_cast<std::size_t>(index);
+    auto const fraction = index - static_cast<double>(lower);
+    return (1. - fraction) * values[lower] + fraction * values[lower + 1];
+  }
+
   CORSIKA_HOST_DEVICE inline RadioSignalPath propagate(
       RadioPropagationView const& table, RadioVector source,
       RadioObserverView const& observer) {
@@ -184,6 +197,37 @@ namespace corsika::kokkos::radio {
     auto const destination_height =
         (destination.z_ - table.minimumHeightM_) * table.inverseStepPerM_;
     auto const last = table.tableSize_ - 1;
+
+    if (table.interpolation_ == ::corsika::radio::RefractivityInterpolation::Linear) {
+      // C7/CoREAS uses one height-table interpolation routine for planar and
+      // curved propagation.  Geometry determines the height coordinate; the
+      // table lookup itself is always this linear interpolation with a
+      // ten-bin endpoint extrapolation.
+      auto const refractivity_source = radio_tabulated_interpolate(
+          table.refractivity_, source_height, table.slopeRefractivityLower_,
+          table.slopeRefractivityUpper_, last);
+      auto const refractivity_destination = radio_tabulated_interpolate(
+          table.refractivity_, destination_height, table.slopeRefractivityLower_,
+          table.slopeRefractivityUpper_, last);
+      auto const integrated_source =
+          radio_tabulated_interpolate(table.integratedRefractivity_, source_height,
+                                      table.slopeIntegratedRefractivityLower_,
+                                      table.slopeIntegratedRefractivityUpper_, last);
+      auto const integrated_destination =
+          radio_tabulated_interpolate(table.integratedRefractivity_, destination_height,
+                                      table.slopeIntegratedRefractivityLower_,
+                                      table.slopeIntegratedRefractivityUpper_, last);
+      auto height = source.z_ - destination.z_;
+      if (height == 0.) height = 1.;
+      auto const propagation_time =
+          (1. + (integrated_source - integrated_destination) / height) * distance /
+          SpeedOfLightMPerS;
+      auto const refractive_index_source = 1. + refractivity_source;
+      auto const refractive_index_destination = 1. + refractivity_destination;
+      return {propagation_time, refractive_index_source, refractive_index_destination,
+              distance, emit};
+    }
+
     auto const destination_index = static_cast<std::size_t>(destination_height + 0.5);
 
     double refractive_index_source = 1.;

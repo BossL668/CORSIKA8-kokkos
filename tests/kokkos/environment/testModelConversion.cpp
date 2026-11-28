@@ -246,11 +246,14 @@ TEST_CASE("Numeric models reproduce production conversions in different frames",
   uniform_extra_type<SlidingPlanarExponential<model_interface_type>> sliding(
       1.000312, Medium::AirDry1Atm, field, anchor, rho, -900_m, mixture, 7_m);
   gladstone_extra_type<HomogeneousMedium<model_interface_type>> homogeneousGD(
-      1.000312, reference, Medium::AirDry1Atm, field, rho, mixture);
+      1.000312, homogeneous.getMassDensity(reference), Medium::AirDry1Atm, field, rho,
+      mixture);
   gladstone_extra_type<FlatExponential<model_interface_type>> flatGD(
-      1.000312, reference, Medium::AirDry1Atm, field, anchor, axis, rho, -800_m, mixture);
+      1.000312, flat.getMassDensity(reference), Medium::AirDry1Atm, field, anchor, axis,
+      rho, -800_m, mixture);
   gladstone_extra_type<SlidingPlanarExponential<model_interface_type>> slidingGD(
-      1.000312, reference, Medium::AirDry1Atm, field, anchor, rho, -900_m, mixture, 7_m);
+      1.000312, sliding.getMassDensity(reference), Medium::AirDry1Atm, field, anchor, rho,
+      -900_m, mixture, 7_m);
   std::array<model_interface_type const*, 6> const models{
       &homogeneous, &flat, &sliding, &homogeneousGD, &flatGD, &slidingGD};
   for (auto const* model : models) {
@@ -460,15 +463,14 @@ TEST_CASE("Numeric model conversion copies stored factors without density evalua
   uniform_extra_type<CountingDensity<model_interface_type>> uniform(
       1.0003, Medium::AirDry1Atm, field, rho, composition());
   gladstone_extra_type<CountingDensity<model_interface_type>> gladstone(
-      1.000312, Point(root, 0_m, 0_m, 0_m), Medium::AirDry1Atm, field, rho,
-      composition());
+      1.000312, rho, Medium::AirDry1Atm, field, rho, composition());
   REQUIRE(uniform.densityCalls_ == 0);
-  REQUIRE(gladstone.densityCalls_ == 1);
+  REQUIRE(gladstone.densityCalls_ == 0);
   std::vector<component_type> components;
   auto const uniformRecord = kokkos::export_model(uniform, root, components);
   auto const gladstoneRecord = kokkos::export_model(gladstone, root, components);
   REQUIRE(uniform.densityCalls_ == 0);
-  REQUIRE(gladstone.densityCalls_ == 1);
+  REQUIRE(gladstone.densityCalls_ == 0);
   REQUIRE(uniformRecord.refractivityKind_ == model_type::Refractivity::Uniform);
   REQUIRE(uniformRecord.inverseReferenceDensityCm3PerG_ == 0.);
   REQUIRE(gladstoneRecord.refractivityKind_ == model_type::Refractivity::GladstoneDale);
@@ -482,11 +484,11 @@ TEST_CASE("Actual five layer models convert independently of topology and geomet
   auto const root = get_root_CoordinateSystem();
   auto const frame = make_translation(root, {1_km, -2_km, 3_km});
   Point const center(frame, 0_m, 0_m, 0_m);
-  Point const reference(frame, 0_m, 0_m, constants::EarthRadius::Mean);
   Environment<model_interface_type> environment;
   create_5layer_atmosphere<model_interface_type, gladstone_extra_type>(
-      environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-      Medium::AirDry1Atm, MagneticFieldVector(frame, {0_T, 50_uT, 0_T}));
+      environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+      MagneticFieldVector(frame, {0_T, 50_uT, 0_T}));
   std::vector<component_type> components;
   unsigned homogeneousCount{};
   unsigned slidingCount{};

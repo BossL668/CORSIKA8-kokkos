@@ -22,11 +22,13 @@ namespace corsika::kokkos::radio {
    * it is not a general ray tracer and does not export node ownership to a device.
    */
   template <typename TEnvironment, typename TCoreasDetector, typename TZhsDetector>
-  RadioConfig make_radio_config(TEnvironment const& environment, Point const& upper_limit,
-                                Point const& lower_limit, LengthType const step,
-                                TCoreasDetector const& coreas_detector,
-                                TZhsDetector const& zhs_detector,
-                                bool coreas_enabled = true, bool zhs_enabled = true);
+  RadioConfig make_radio_config(
+      TEnvironment const& environment, Point const& upper_limit, Point const& lower_limit,
+      LengthType const step, TCoreasDetector const& coreas_detector,
+      TZhsDetector const& zhs_detector, bool coreas_enabled = true,
+      bool zhs_enabled = true,
+      ::corsika::radio::RefractivityInterpolation interpolation =
+          ::corsika::radio::RefractivityInterpolation::Nearest);
 } // namespace corsika::kokkos::radio
 
 #include <corsika/detail/kokkos/radio/RadioSnapshotBuilder.inl>

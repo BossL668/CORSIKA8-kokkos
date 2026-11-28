@@ -77,7 +77,26 @@ namespace corsika::kokkos {
   }
 
   CORSIKA_HOST_DEVICE inline double refractive_index(EnvironmentModel const& model,
-                                                     double const (&positionM)[3]) {
+                                                     double const (&positionM)[3],
+                                                     double const* indices,
+                                                     std::uint32_t indexCount) {
+    if (model.refractivityKind_ == EnvironmentModel::Refractivity::Tabulated) {
+      auto const begin = model.refractivityTableBegin_;
+      auto const count = model.refractivityTableCount_;
+      if (!indices || count < 2 || begin > indexCount || count > indexCount - begin)
+        return model_evaluation_detail::not_a_number();
+      double delta[3];
+      for (int axis = 0; axis < 3; ++axis)
+        delta[axis] = positionM[axis] - model.refractivityCenterM_[axis];
+      double const height = ::sqrt(model_evaluation_detail::dot(delta, delta)) -
+                            model.refractivitySeaLevelRadiusM_;
+      if (!(height >= 0.) || !(height <= count - 1.))
+        return model_evaluation_detail::not_a_number();
+      auto const lower = static_cast<std::uint32_t>(::floor(height));
+      auto const upper = lower + 1 < count ? lower + 1 : lower;
+      return indices[begin + lower] +
+             (height - lower) * (indices[begin + upper] - indices[begin + lower]);
+    }
     if (model.refractivityKind_ == EnvironmentModel::Refractivity::ExponentialFirn) {
       return firn_refractive_index(model, positionM);
     }

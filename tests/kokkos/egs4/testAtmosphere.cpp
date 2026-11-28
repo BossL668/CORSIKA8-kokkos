@@ -29,7 +29,7 @@ TEST_CASE("EGS4 atmosphere comes from the actual C8 nodes", "[egs4][environment]
   Environment<interface_type> environment;
   create_5layer_atmosphere<interface_type, extra_type>(
       environment, AtmosphereId::LinsleyUSStd, Point(frame, 0_m, 0_m, 0_m), 1.000312,
-      Point(frame, 0_m, 0_m, constants::EarthRadius::Mean), Medium::AirDry1Atm,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
       MagneticFieldVector(frame, 20_uT, 0_T, -40_uT));
   auto const snapshot = kokkos::prepare_environment_snapshot(environment, frame);
   auto view = kokkos::bind_environment_data(*snapshot);

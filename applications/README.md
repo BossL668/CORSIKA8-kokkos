@@ -15,3 +15,30 @@ sequence and `EAS.run()` entry; backend implementation belongs in the library.
 
 All three native binaries are installed in the selected prefix's `bin` directory.
 See [installation](../README.md) and [backend and scene options](../documentation/kokkos.rst).
+
+## Generated radio antenna layouts
+
+`c8_air_shower` generates observer positions with the host-only
+`corsika/kokkos/radio/AntennaLayout` module when `--antenna-file` is not
+specified. The default `--antenna-pattern starship` reproduces the Python
+simulationtool star pattern (8 arms and 30 radial values, 240 positions).
+Available alternatives are `dense` (24 arms, 720 positions), `adaptive` (15°
+sampling around the empirical Cherenkov radius and sparse 8-arm inner/outer
+zones), `one-arm`, and `none`.
+
+For example, the adaptive layout can be selected with:
+
+```text
+c8_air_shower --antenna-pattern adaptive --antenna-max-radius 500 \
+  --antenna-ring-half-width 40 --antenna-ring-radial-count 13 \
+  --antenna-sparse-radial-count 4
+```
+
+The generated North and West coordinates are metre offsets from the shower core
+in the application's local NWU frame. The generated Up coordinate is the
+absolute height above the C8 Earth-radius origin and is set to
+`--observation-level`. An explicit `--antenna-file` takes precedence; its rows
+retain the existing three-column `north_m west_m up_m` application format. The
+layout is constructed on the host before observer registration and is shared by
+CPU and Kokkos radio backends. The legacy `--ring` option remains available
+when no `--antenna-pattern` is specified.

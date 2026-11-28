@@ -207,6 +207,7 @@ namespace radio_reference {
     double const* integrated_refractivity{};
     std::size_t table_size{};
     std::uint32_t zhs_subtrack_refinement{1};
+    bool linear_interpolation{};
   };
 
   struct DeviceWaveforms {
@@ -431,6 +432,17 @@ namespace radio_reference {
     return true;
   }
 
+  CORSIKA_HOST_DEVICE inline double radioTabulatedInterpolate(
+      double const* values, double const index, double const lower_slope,
+      double const upper_slope, std::size_t const last_index) {
+    if (index <= 0.) return values[0] + lower_slope * index;
+    if (index >= static_cast<double>(last_index))
+      return values[last_index] + upper_slope * (index - static_cast<double>(last_index));
+    auto const lower = static_cast<std::size_t>(index);
+    auto const fraction = index - static_cast<double>(lower);
+    return (1. - fraction) * values[lower] + fraction * values[lower + 1];
+  }
+
   CORSIKA_HOST_DEVICE inline SignalPath propagate(DevicePropagation const& table,
                                                   Vec3 source,
                                                   DeviceObserver const& observer) {
@@ -448,6 +460,31 @@ namespace radio_reference {
     auto const destination_height =
         (destination.z - table.minimum_height_m) * table.inverse_step_per_m;
     auto const last = table.table_size - 1;
+
+    if (table.linear_interpolation) {
+      auto const refractivity_source = radioTabulatedInterpolate(
+          table.refractivity, source_height, table.slope_refractivity_lower,
+          table.slope_refractivity_upper, last);
+      auto const refractivity_destination = radioTabulatedInterpolate(
+          table.refractivity, destination_height, table.slope_refractivity_lower,
+          table.slope_refractivity_upper, last);
+      auto const integrated_source =
+          radioTabulatedInterpolate(table.integrated_refractivity, source_height,
+                                    table.slope_integrated_refractivity_lower,
+                                    table.slope_integrated_refractivity_upper, last);
+      auto const integrated_destination =
+          radioTabulatedInterpolate(table.integrated_refractivity, destination_height,
+                                    table.slope_integrated_refractivity_lower,
+                                    table.slope_integrated_refractivity_upper, last);
+      auto height = source.z - destination.z;
+      if (height == 0.) height = 1.;
+      auto const propagation_time =
+          (1. + (integrated_source - integrated_destination) / height) * distance /
+          SpeedOfLightMPerS;
+      return {propagation_time, 1. + refractivity_source, 1. + refractivity_destination,
+              distance, emit};
+    }
+
     auto const destination_index = static_cast<std::size_t>(destination_height + 0.5);
 
     double refractive_index_source = 1.;

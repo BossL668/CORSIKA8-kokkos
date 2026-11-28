@@ -9,11 +9,11 @@
 
 namespace corsika::kokkos::radio::atmosphere {
   template <typename TEnvironment, typename TCoreasDetector, typename TZhsDetector>
-  RadioConfig make_radio_config(TEnvironment const& environment, Point const& upper_limit,
-                                Point const& lower_limit, LengthType const step,
-                                TCoreasDetector const& coreas_detector,
-                                TZhsDetector const& zhs_detector, bool coreas_enabled,
-                                bool zhs_enabled) {
+  RadioConfig make_radio_config(
+      TEnvironment const& environment, Point const& upper_limit, Point const& lower_limit,
+      LengthType const step, TCoreasDetector const& coreas_detector,
+      TZhsDetector const& zhs_detector, bool coreas_enabled, bool zhs_enabled,
+      ::corsika::radio::RefractivityInterpolation interpolation) {
     if (!(step > 0_m)) {
       throw std::invalid_argument("GPU radio propagation table requires a positive step");
     }
@@ -23,6 +23,7 @@ namespace corsika::kokkos::radio::atmosphere {
     config.coreasEnabled_ = coreas_enabled;
     config.zhsEnabled_ = zhs_enabled;
     auto& table = config.propagation_;
+    table.interpolation_ = interpolation;
     auto const coordinate_system = environment.getCoordinateSystem();
     auto const minimum_x = lower_limit.getCoordinates().getX();
     auto const minimum_y = lower_limit.getCoordinates().getY();

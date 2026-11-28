@@ -515,6 +515,25 @@ set_tests_properties (testKokkosFirnEnvironment PROPERTIES
   LABELS "kokkos;environment;firn" TIMEOUT 180 RUN_SERIAL TRUE PROCESSORS 2
   ENVIRONMENT "OMP_NUM_THREADS=2;OMP_PROC_BIND=false")
 
+# Independent refractivity is checked after real device upload.
+add_executable (testKokkosTabulatedRefractivity AtmosphereProbe.cpp
+  testTabulatedRefractivity.cpp)
+target_link_libraries (testKokkosTabulatedRefractivity PRIVATE
+  CORSIKA8EnvironmentStorage CORSIKA8KokkosEnvironment Catch2::Catch2WithMain)
+target_compile_features (testKokkosTabulatedRefractivity PRIVATE cxx_std_17)
+target_compile_definitions (testKokkosTabulatedRefractivity PRIVATE
+  REFDATADIR="${PROJECT_SOURCE_DIR}/tests/media")
+if (CORSIKA_DATA_EXPECT_BACKEND STREQUAL "CUDA" OR Kokkos_DEVICES MATCHES "CUDA")
+  target_compile_definitions (testKokkosTabulatedRefractivity PRIVATE ATMOSPHERE_EXPECT_CUDA)
+elseif (CORSIKA_DATA_EXPECT_BACKEND STREQUAL "OPENMP" OR Kokkos_DEVICES MATCHES "OPENMP")
+  target_compile_definitions (testKokkosTabulatedRefractivity PRIVATE ATMOSPHERE_EXPECT_OPENMP)
+endif ()
+corsika_kokkos_device_test (testKokkosTabulatedRefractivity AtmosphereProbe.cpp)
+add_test (NAME testKokkosTabulatedRefractivity COMMAND testKokkosTabulatedRefractivity)
+set_tests_properties (testKokkosTabulatedRefractivity PROPERTIES
+  LABELS "kokkos;environment;refractivity" TIMEOUT 180 RUN_SERIAL TRUE PROCESSORS 2
+  ENVIRONMENT "OMP_NUM_THREADS=2;OMP_PROC_BIND=false")
+
 # CUDA headers also require the device compiler in host reference/header checks.
 corsika_kokkos_device_test (testKokkosEnvironmentTransfer testEnvironmentTransfer.cpp)
 corsika_kokkos_device_test (testKokkosShapeTransfer testShapeTransfer.cpp)

@@ -26,6 +26,7 @@
 #include <corsika/setup/SetupTrajectory.hpp>
 
 #include <catch2/catch_all.hpp>
+#include <limits>
 
 using namespace corsika;
 using Catch::Approx;
@@ -248,10 +249,20 @@ TEST_CASE("GladstoneDaleRefractiveIndex w/ Homogeneous medium") {
   Point const p1_{gCS, 1_km, 1_km, constants::EarthRadius::Mean + 10_km};
 
   // create the atmospheric model and check refractive index
-  AtmModel medium(n0, surface_, density, protonComposition);
+  AtmModel medium(n0, density, density, protonComposition);
 
   CHECK(n0 - medium.getRefractiveIndex(surface_) == Approx(0));
   CHECK(n0 - medium.getRefractiveIndex(p1_) == Approx(0));
+
+  // The same homogeneous layer may use a reference density from another medium.
+  AtmModel scaled(n0, 2 * density, density, protonComposition);
+  CHECK(scaled.getRefractiveIndex(p1_) - 1. == Approx((n0 - 1.) / 2.));
+
+  for (double invalid : {0., -1., std::numeric_limits<double>::infinity(),
+                         std::numeric_limits<double>::quiet_NaN()}) {
+    CHECK_THROWS_AS(AtmModel(n0, invalid * density, density, protonComposition),
+                    std::invalid_argument);
+  }
 }
 
 TEST_CASE("GladstoneDaleRefractiveIndex w/ 5-layered atmosphere") {
@@ -280,7 +291,8 @@ TEST_CASE("GladstoneDaleRefractiveIndex w/ 5-layered atmosphere") {
   EnvType env;
 
   create_5layer_atmosphere<EnvironmentInterface, MyExtraEnv2>(
-      env, AtmosphereId::LinsleyUSStd, center_, n0, surface_, Medium::AirDry1Atm,
+      env, AtmosphereId::LinsleyUSStd, center_, n0,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
       MagneticFieldVector{gCS, 0_T, 50_uT, 0_T});
 
   // get the universe for this environment
@@ -288,8 +300,9 @@ TEST_CASE("GladstoneDaleRefractiveIndex w/ 5-layered atmosphere") {
   auto const* node{universe->getContainingNode(ref_)};
   // get the refractive index
   auto const rIndex1{node->getModelProperties().getRefractiveIndex(ref_)};
-  auto const rIndex2{node->getModelProperties().getRefractiveIndex(surface_)};
-
-  CHECK(rIndex1 - n0 == Approx(-0.0002591034));
-  CHECK(rIndex2 - n0 == Approx(0));
+  auto const& seaLevelModel = universe->getContainingNode(surface_)->getModelProperties();
+  auto const rho0 = seaLevelModel.getMassDensity(surface_);
+  CHECK(rIndex1 - 1. ==
+        Approx((n0 - 1.) * node->getModelProperties().getMassDensity(ref_) / rho0));
+  CHECK(seaLevelModel.getRefractiveIndex(surface_) == n0);
 }

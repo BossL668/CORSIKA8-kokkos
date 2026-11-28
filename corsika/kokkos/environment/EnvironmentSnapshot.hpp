@@ -70,6 +70,7 @@ namespace corsika::kokkos {
       return composition_;
     }
     CoordinateSystemPtr const& getCoordinateSystem() const { return coordinateSystem_; }
+    std::vector<double> const& getRefractiveIndices() const { return refractiveIndices_; }
 
   private:
     topology_type topology_;
@@ -77,6 +78,7 @@ namespace corsika::kokkos {
     std::vector<EnvironmentShape> shapes_;
     std::vector<EnvironmentModel> models_;
     std::vector<EnvironmentComponent> composition_;
+    std::vector<double> refractiveIndices_;
   };
 
 } // namespace corsika::kokkos

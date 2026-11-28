@@ -7,6 +7,7 @@
 #include "RadioFixture.hpp"
 #include "RadioProjectionDriver.hpp"
 #include "RadioChecks.hpp"
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 #include <limits>
@@ -304,4 +305,45 @@ TEST_CASE("Radio propagation preserves table edges and homogeneous mode",
       if (index > 0.) REQUIRE(a(i, 0) == a(i, 7));
     }
   }
+}
+
+TEST_CASE("Radio propagation supports C7-style linear table lookup",
+          "[radio][propagation]") {
+  rt::ensure_runtime();
+  std::vector<double> n, integral;
+  for (unsigned i = 0; i < 21; ++i) {
+    n.push_back(.0003 * std::exp(-double(i) / 8.));
+    integral.push_back((i ? integral.back() : 0.) + n.back());
+  }
+  auto dn = rt::upload(n), di = rt::upload(integral);
+  Kokkos::View<double**, rt::memory_type> got("linear propagation", 1, 4);
+  Kokkos::parallel_for(
+      "radio propagation linear lookup", Kokkos::RangePolicy<rt::execution_type>(0, 1),
+      KOKKOS_LAMBDA(std::size_t) {
+        cr::RadioPropagationView p{};
+        p.minimumHeightM_ = 0.;
+        p.maximumHeightM_ = 20.;
+        p.stepM_ = 1.;
+        p.inverseStepPerM_ = 1.;
+        p.slopeRefractivityLower_ = (dn(10) - dn(0)) / 10.;
+        p.slopeIntegratedRefractivityLower_ = (di(10) - di(0)) / 10.;
+        p.slopeRefractivityUpper_ = (dn(20) - dn(10)) / 10.;
+        p.slopeIntegratedRefractivityUpper_ = (di(20) - di(10)) / 10.;
+        p.refractivity_ = dn.data();
+        p.integratedRefractivity_ = di.data();
+        p.tableSize_ = 21;
+        p.interpolation_ = ::corsika::radio::RefractivityInterpolation::Linear;
+        cr::RadioObserverView observer{};
+        observer.positionM_[2] = 1.5;
+        auto const path = cr::propagate(p, {0., 0., .5}, observer);
+        got(0, 0) = path.refractiveIndexSource_;
+        got(0, 1) = path.refractiveIndexDestination_;
+        got(0, 2) = path.propagationTimeS_;
+        got(0, 3) = path.distanceM_;
+      });
+  auto const values = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, got);
+  REQUIRE(values(0, 0) == Catch::Approx(1. + .5 * (n[0] + n[1])));
+  REQUIRE(values(0, 1) == Catch::Approx(1. + .5 * (n[1] + n[2])));
+  REQUIRE(values(0, 2) > 0.);
+  REQUIRE(values(0, 3) == Catch::Approx(1.));
 }

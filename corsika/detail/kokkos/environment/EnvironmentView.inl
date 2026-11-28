@@ -6,16 +6,28 @@
  */
 
 #pragma once
+#include <corsika/kokkos/environment/ModelEvaluation.hpp>
 
 namespace corsika::kokkos {
 
   template <typename TMemorySpace>
-  EnvironmentView<TMemorySpace>::EnvironmentView(tree_type const& tree,
-                                                 model_view_type const& models,
-                                                 component_view_type const& composition)
+  EnvironmentView<TMemorySpace>::EnvironmentView(
+      tree_type const& tree, model_view_type const& models,
+      component_view_type const& composition,
+      refractivity_view_type const& refractiveIndices)
       : tree_(tree)
       , models_(models)
-      , composition_(composition) {}
+      , composition_(composition)
+      , refractiveIndices_(refractiveIndices) {}
+
+  template <typename TMemorySpace>
+  KOKKOS_INLINE_FUNCTION double EnvironmentView<TMemorySpace>::getRefractiveIndex(
+      node_index_type node, double const (&positionM)[3]) const {
+    auto const* model = getModel(node);
+    return model ? refractive_index(*model, positionM, refractiveIndices_.data(),
+                                    static_cast<std::uint32_t>(refractiveIndices_.size()))
+                 : model_evaluation_detail::not_a_number();
+  }
 
   template <typename TMemorySpace>
   KOKKOS_INLINE_FUNCTION auto EnvironmentView<TMemorySpace>::getTree() const

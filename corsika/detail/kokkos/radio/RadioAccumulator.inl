@@ -187,6 +187,7 @@ namespace corsika::kokkos::radio {
     propagation_.integratedRefractivity_ = integratedRefractivity_.data();
     propagation_.tableSize_ = refractivity_.extent(0);
     propagation_.zhsSubtrackRefinement_ = requested.zhsSubtrackRefinement_;
+    propagation_.interpolation_ = requested.propagation_.interpolation_;
     allocateWaveforms(coreasBins_, coreasFixed_, coreasFloating_, coreasWaveforms_,
                       "c8_kokkos_coreas_waveforms");
     allocateWaveforms(zhsBins_, zhsFixed_, zhsFloating_, zhsWaveforms_,
@@ -676,7 +677,8 @@ namespace corsika::kokkos::radio {
     auto counters = counters_;
     Kokkos::parallel_for(
         Coreas && Zhs ? "c8_kokkos_coreas_zhs_direct"
-                      : Coreas ? "c8_kokkos_coreas_direct" : "c8_kokkos_zhs_direct",
+        : Coreas      ? "c8_kokkos_coreas_direct"
+                      : "c8_kokkos_zhs_direct",
         make_bounded_range_policy<256, 2>(execution, pairs),
         KOKKOS_LAMBDA(std::size_t const pair_index) {
           auto const track_index = pair_index / observer_count;
@@ -731,7 +733,8 @@ namespace corsika::kokkos::radio {
       Kokkos::Experimental::UniqueToken<TExecutionSpace> thread_tokens(execution);
       Kokkos::parallel_for(
           Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
-                        : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled",
+          : Coreas      ? "c8_kokkos_coreas_tiled"
+                        : "c8_kokkos_zhs_tiled",
           policy_type(execution, league_size, 1), KOKKOS_LAMBDA(member_type const& team) {
             auto const thread_slot = thread_tokens.acquire();
             auto thread_coreas_waveforms = coreas_waveforms;
@@ -794,9 +797,9 @@ namespace corsika::kokkos::radio {
       auto const team_size = std::min(teamSize_, tile_lanes);
       auto policy = policy_type(execution, league_size, team_size);
       policy.set_scratch_size(0, Kokkos::PerTeam(sizeof(RadioTileScratch)));
-      auto const label = Coreas && Zhs
-                             ? "c8_kokkos_coreas_zhs_tiled"
-                             : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled";
+      auto const label = Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
+                         : Coreas      ? "c8_kokkos_coreas_tiled"
+                                       : "c8_kokkos_zhs_tiled";
 #if defined(KOKKOS_ENABLE_HIP)
       constexpr bool reduce_coreas_counters =
           std::is_same_v<TExecutionSpace, Kokkos::HIP>;

@@ -256,7 +256,8 @@ namespace corsika::kokkos {
           (std::size_t(environment.childCount_) + environment.exclusionCount_) *
               sizeof(std::int32_t) +
           std::size_t(environment.modelCount_) * sizeof(EnvironmentModel) +
-          std::size_t(environment.componentCount_) * sizeof(EnvironmentComponent);
+          std::size_t(environment.componentCount_) * sizeof(EnvironmentComponent) +
+          std::size_t(environment.refractiveIndexCount_) * sizeof(double);
 
       MemoryProjectionBuilder projection{0};
       projection.replace(0, result.proposalNativeTable_);
@@ -958,15 +959,15 @@ namespace corsika::kokkos {
   }
 
   template <class TExecutionSpace>
-  std::size_t BackendInstanceImplementation<TExecutionSpace>::pendingPhotonCount() const
-      noexcept {
+  std::size_t BackendInstanceImplementation<TExecutionSpace>::pendingPhotonCount()
+      const noexcept {
     return impl_->config_.residentCrossSpecies_ ? impl_->pendingPhotons_.size()
                                                 : std::size_t{};
   }
 
   template <class TExecutionSpace>
-  std::size_t BackendInstanceImplementation<TExecutionSpace>::pendingLeptonCount() const
-      noexcept {
+  std::size_t BackendInstanceImplementation<TExecutionSpace>::pendingLeptonCount()
+      const noexcept {
     return impl_->config_.residentCrossSpecies_ ? impl_->pendingLeptons_.size()
                                                 : std::size_t{};
   }
@@ -1206,8 +1207,8 @@ namespace corsika::kokkos {
   }
 
   template <class TExecutionSpace>
-  bool BackendInstanceImplementation<TExecutionSpace>::gpuProfileEnabled() const
-      noexcept {
+  bool BackendInstanceImplementation<TExecutionSpace>::gpuProfileEnabled()
+      const noexcept {
     return impl_->profileAccumulator_.enabled();
   }
 
@@ -1255,8 +1256,8 @@ namespace corsika::kokkos {
   }
 
   template <class TExecutionSpace>
-  RuntimeInfo const& BackendInstanceImplementation<TExecutionSpace>::runtimeInfo() const
-      noexcept {
+  RuntimeInfo const& BackendInstanceImplementation<TExecutionSpace>::runtimeInfo()
+      const noexcept {
     return impl_->runtime_.getInfo();
   }
 

@@ -23,7 +23,8 @@ namespace corsika {
    * Each model corresponds to a standard 5-layered atmosphere model. 4 Layers are
    * exponential, the outer layer is with constant density.
    *
-   * All atmospheres are valid for heights (above Earth sea level) up to 112.8 km.
+   * The final layer specifies the model top.
+   * Existing CORSIKA 7 model IDs retain their numeric values.
    */
   enum class AtmosphereId : uint8_t {
     LinsleyUSStd = 0,
@@ -53,14 +54,10 @@ namespace corsika {
     /**
      * Struct to hold parameters of one layer of a CORSIKA7 atmosphere.
      *
-     * The definition of each layer is according to a BaseExponential:
-     * @f[
-     *   \varrho = offset/scaleHeight \cdot
-     * \exp\left(-(height-altitude)/scaleHeight\right)
-     * @f],
-     * where @f$ altitude @f$ is the height where the atmosphere layer starts, @f$
-     * offset/scaleHeight
-     * @f$ is the density at this height.
+     * altitude is the UPPER boundary, measured from Earth sea level.
+     * offset and scaleHeight are the CORSIKA b and c coefficients. For the
+     * four exponential layers rho(h) = (b/c) exp(-h/c), where h is altitude
+     * above sea level. The fifth layer has constant density b/c.
      */
     struct AtmosphereLayerParameters {
       LengthType altitude;
@@ -186,6 +183,12 @@ namespace corsika {
            {112.8_km, grammage(1), 1e9_cm}}}}};
   } // namespace
 
+  /** Density of the selected complete five-layer atmosphere at sea level.
+   * This is b1/c1 from its first exponential layer. Pass the same value to all
+   * Gladstone-Dale layers together with the sea-level refractive index.
+   */
+  inline MassDensityType get_atmosphere_sea_level_density(AtmosphereId const atmId);
+
   /**
    * Function to create a CORSIKA 7 5-layer atmosphere.
    *
@@ -197,6 +200,8 @@ namespace corsika {
    * @param atmId
    * @param center
    * @param args
+   * For GladstoneDaleRefractiveIndex, pass the reference n and a common density
+   * (normally get_atmosphere_sea_level_density(atmId)) before other model arguments.
    */
   template <typename TEnvironmentInterface,
             template <typename> typename TExtraEnv = detail::NoExtraModel,

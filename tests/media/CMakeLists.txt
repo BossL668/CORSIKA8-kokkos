@@ -5,6 +5,7 @@ set (test_media_sources
   testShowerAxis.cpp
   testMedium.cpp
   testRefractiveIndex.cpp
+  testRefractiveIndexTable.cpp
   testMagneticField.cpp
   testCORSIKA7Atmospheres.cpp
   )
@@ -30,3 +31,6 @@ CORSIKA_ADD_TEST (testModelExport SOURCES
   IUniformMagneticFieldExportHeader.cpp
 )
 target_link_libraries (testModelExport PRIVATE Boost::boost)
+
+CORSIKA_ADD_TEST (testSharedGladstoneDale SOURCES TestMain.cpp testSharedGladstoneDale.cpp)
+set_tests_properties (testSharedGladstoneDale PROPERTIES LABELS "media;atmosphere;gladstone-dale")

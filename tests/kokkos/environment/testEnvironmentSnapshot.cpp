@@ -497,10 +497,12 @@ TEST_CASE("Snapshot assembles mixed model kinds in one frame without rebasing so
       std::static_pointer_cast<flat_model_type>(flat->setModelProperties<flat_model_type>(
           1.000312, Medium::AirDry1Atm, field, anchor, axis, 1.25_kg / cube(1_m), -800_m,
           composition()));
+  SlidingPlanarExponential<IMediumModel> const densityModel(anchor, 1.25_kg / cube(1_m),
+                                                            -900_m, composition(), 7_m);
   auto const slidingModel = std::static_pointer_cast<sliding_model_type>(
       sliding->setModelProperties<sliding_model_type>(
-          1.000312, reference, Medium::AirDry1Atm, field, anchor, 1.25_kg / cube(1_m),
-          -900_m, composition(), 7_m));
+          1.000312, densityModel.getMassDensity(reference), Medium::AirDry1Atm, field,
+          anchor, 1.25_kg / cube(1_m), -900_m, composition(), 7_m));
   auto const flatBefore = flatModel->exportDensity();
   auto const slidingBefore = slidingModel->exportDensity();
   auto const densityBefore = slidingModel->getMassDensity(reference);
@@ -545,11 +547,11 @@ TEST_CASE("Full five layer atmosphere snapshot retains every shape model and com
   auto const root = get_root_CoordinateSystem();
   auto const frame = make_translation(root, {1_km, -2_km, 3_km});
   Point const center(frame, 0_m, 0_m, 0_m);
-  Point const reference(frame, 0_m, 0_m, constants::EarthRadius::Mean);
   environment_type environment;
   create_5layer_atmosphere<model_interface_type, gladstone_extra_type>(
-      environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-      Medium::AirDry1Atm, MagneticFieldVector(frame, {0_T, 50_uT, 0_T}));
+      environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+      MagneticFieldVector(frame, {0_T, 50_uT, 0_T}));
   snapshot_type const snapshot(*environment.getUniverse(), root);
   require_native(snapshot, *environment.getUniverse());
   REQUIRE(snapshot.getTopology().getNodes().size() == 6);

@@ -13,10 +13,9 @@
 namespace corsika {
 
   /**
-   * A tabulated refractive index.
-   *
-   * This class returns the value of refractive index
-   * for a specific height bin.
+   * Density-scaled refractive index with a specified reference n and density.
+   * The reference density is supplied explicitly at construction. All layers of
+   * one atmosphere must receive the same reference density and refractive index.
    */
   template <typename T>
   class GladstoneDaleRefractiveIndex : public T, public IRefractivityModelExport {
@@ -24,22 +23,22 @@ namespace corsika {
     double const
         referenceRefractivity_; ///< The constant reference refractive index minus one.
     InverseMassDensityType const
-        referenceInvDensity_; ///< The constant inverse mass density at reference point.
+        referenceInvDensity_; ///< The fixed inverse density of the reference atmosphere.
 
   public:
     /**
      * Construct a GladstoneDaleRefractiveIndex.
      *
-     * This is initialized with a fixed refractive index
-     * at sea level and uses the Gladstone-Dale law to
-     * calculate the refractive index at a given point.
+     * Uses n(x)-1 = (referenceRefractiveIndex-1) * rho(x) / referenceDensity.
+     * The reference pair normally describes the complete atmosphere at sea level.
      *
-     * @param seaLevelRefractiveIndex  The refractive index at sea level.
-     * @param point AA point at earth's surface.
+     * @param referenceRefractiveIndex Refractive index at the common reference.
+     * @param referenceDensity Finite positive density at that same reference,
+     * obtained from the complete atmosphere, not from this layer's extrapolation.
      */
     template <typename... Args>
-    GladstoneDaleRefractiveIndex(double const seaLevelRefractiveIndex, Point const point,
-                                 Args&&... args);
+    GladstoneDaleRefractiveIndex(double const referenceRefractiveIndex,
+                                 MassDensityType const referenceDensity, Args&&... args);
 
     /**
      * Evaluate the refractive index at a given location.

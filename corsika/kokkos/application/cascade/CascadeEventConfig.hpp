@@ -9,6 +9,7 @@
 #include <corsika/framework/core/ParticleProperties.hpp>
 #include <corsika/framework/core/PhysicalUnits.hpp>
 #include <corsika/media/CORSIKA7Atmospheres.hpp>
+#include <corsika/modules/radio/RadioPropagationOptions.hpp>
 #include <corsika/kokkos/application/cascade/CascadeScene.hpp>
 #include <cstdint>
 #include <string>
@@ -35,6 +36,8 @@ namespace corsika::kokkos::application {
     AtmosphereId atmosphereId_{AtmosphereId::USStdBK};
     // Comparison-only opt-out. Standard air callers retain both algorithms.
     bool radioZhsEnabled_{true};
+    ::corsika::radio::RefractivityInterpolation radioRefractivityInterpolation_{
+        ::corsika::radio::RefractivityInterpolation::Nearest};
     CascadeScene scene_{CascadeScene::Atmosphere};
   };
 } // namespace corsika::kokkos::application

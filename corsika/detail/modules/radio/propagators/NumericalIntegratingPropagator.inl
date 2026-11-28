@@ -21,7 +21,8 @@ namespace corsika {
   template <typename Particle>
   inline typename NumericalIntegratingPropagator<TEnvironment>::SignalPathCollection
   NumericalIntegratingPropagator<TEnvironment>::propagate(
-      Particle const& particle, Point const& source, Point const& destination) const {
+      [[maybe_unused]] Particle const& particle, Point const& source,
+      Point const& destination) const {
 
     /*
      * get the normalized (unit) vector from `source` to `destination'.
@@ -58,7 +59,11 @@ namespace corsika {
         rindex.reserve(n_points);
 
         // get and store the refractive index of the first point 'source'
-        auto const* const nodeSource{particle.getNode()};
+        // RadioTrackParticle and the native particle type expose different
+        // node interfaces.  The source point is the authoritative query for
+        // both paths and keeps this official propagator usable by both radio
+        // backends.
+        auto const* const nodeSource{universe->getContainingNode(source)};
         auto const ri_source{nodeSource->getModelProperties().getRefractiveIndex(source)};
         rindex.push_back(ri_source);
         points.push_back(source);
@@ -167,6 +172,6 @@ namespace corsika {
         1, SignalPath(0_s, 0, 0, 0, emit, receive, distance,
                       defaultPoints)); // Dummy return that is never called (combat
                                        // compile warnings)
-  }                                    // END: propagate()
+  } // END: propagate()
 
 } // namespace corsika

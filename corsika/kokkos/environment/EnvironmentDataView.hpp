@@ -38,6 +38,8 @@ namespace corsika::kokkos {
     std::uint32_t exclusionCount_{};
     std::uint32_t modelCount_{};
     std::uint32_t componentCount_{};
+    double const* refractiveIndices_{};
+    std::uint32_t refractiveIndexCount_{};
   };
 
   static_assert(std::is_trivially_copyable_v<EnvironmentDataView>);

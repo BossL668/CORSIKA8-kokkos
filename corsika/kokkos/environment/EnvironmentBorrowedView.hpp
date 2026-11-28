@@ -51,6 +51,9 @@ namespace corsika::kokkos {
     CORSIKA_HOST_DEVICE inline EnvironmentComponent const& getComponent(
         std::uint32_t component) const;
     CORSIKA_HOST_DEVICE inline bool hasModelStorage() const;
+    /// Evaluate this node's analytic or tabulated n; invalid queries return NaN.
+    CORSIKA_HOST_DEVICE inline double getRefractiveIndex(
+        node_index_type node, double const (&positionM)[3]) const;
 
   private:
     EnvironmentDataView data_;

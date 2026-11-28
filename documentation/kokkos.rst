@@ -6,6 +6,10 @@ The application constructs the environment, models, observers and output writers
 Library adapters connect these objects to the selected execution backend while
 retaining the process sequence, event loop and ``EAS.run()`` interface.
 
+The air application supports :doc:`independent refractivity tables
+<atmosphere_refractivity>` and a common sea-level reference density for
+Gladstone--Dale refractivity. Native and device transport share the same model.
+
 The build uses C++17 and Kokkos 4.7. Enabling
 Kokkos does not change the default EM backend:
 without an explicit backend/device selection, the application uses scalar

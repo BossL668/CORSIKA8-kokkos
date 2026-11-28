@@ -11,18 +11,18 @@
 namespace corsika {
 
   template <typename TEnvironment>
-  inline TabulatedFlatAtmospherePropagator<
-      TEnvironment>::TabulatedFlatAtmospherePropagator(TEnvironment const& env,
-                                                       Point const& upperLimit,
-                                                       Point const& lowerLimit,
-                                                       LengthType const step)
+  inline TabulatedFlatAtmospherePropagator<TEnvironment>::
+      TabulatedFlatAtmospherePropagator(TEnvironment const& env, Point const& upperLimit,
+                                        Point const& lowerLimit, LengthType const step,
+                                        radio::RefractivityInterpolation interpolation)
       : RadioPropagator<TabulatedFlatAtmospherePropagator, TEnvironment>(env)
       , upperLimit_(upperLimit)
       , lowerLimit_(lowerLimit)
       , step_(step)
       , inverseStep_(1 / step)
       , maxHeight_(upperLimit_.getCoordinates().getZ())
-      , minHeight_(lowerLimit_.getCoordinates().getZ() - 1_km) {
+      , minHeight_(lowerLimit_.getCoordinates().getZ() - 1_km)
+      , interpolation_(interpolation) {
     auto const minX_ = lowerLimit_.getCoordinates().getX();
     auto const minY_ = lowerLimit_.getCoordinates().getY();
     std::size_t const nBins_ = (maxHeight_ - minHeight_) * inverseStep_ + 1;
@@ -108,8 +108,40 @@ namespace corsika {
     double const destinationHeight_{
         (destination.getCoordinates().getZ() - heightTable_.front()) * inverseStep_};
 
-    if ((sourceHeight_ + 0.5) >=
-        lastElement_) { // source particle is above maximum height
+    if (interpolation_ == radio::RefractivityInterpolation::Linear) {
+      // This is the same lookup used by C7/CoREAS.  The table coordinate is
+      // dimensionless (height divided by the tabulation step); the first and
+      // last ten bins define the linear extrapolation outside the table.
+      auto const interpolate = [](std::vector<double> const& table, double const index,
+                                  double const lowerSlope, double const upperSlope,
+                                  double const last) {
+        if (index <= 0.) return table.front() + lowerSlope * index;
+        if (index >= last) return table.back() + upperSlope * (index - last);
+        auto const lower = static_cast<std::size_t>(index);
+        auto const fraction = index - static_cast<double>(lower);
+        return (1. - fraction) * table[lower] + fraction * table[lower + 1];
+      };
+      auto const sourceRefractivity =
+          interpolate(refractivityTable_, sourceHeight_, slopeRefrLower_, slopeRefrUpper_,
+                      lastElement_);
+      auto const destinationRefractivity =
+          interpolate(refractivityTable_, destinationHeight_, slopeRefrLower_,
+                      slopeRefrUpper_, lastElement_);
+      ri_source = 1. + sourceRefractivity;
+      ri_destination = 1. + destinationRefractivity;
+      intRerfr_source = interpolate(integratedRefractivityTable_, sourceHeight_,
+                                    slopeIntRefrLower_, slopeIntRefrUpper_, lastElement_);
+      intRerfr_destination =
+          interpolate(integratedRefractivityTable_, destinationHeight_,
+                      slopeIntRefrLower_, slopeIntRefrUpper_, lastElement_);
+      height_ = (sourceZ_ - destination.getCoordinates().getZ()) / 1_m;
+      if (height_ == 0.) height_ = 1.;
+      rindex.push_back(ri_source);
+      points.push_back(source);
+      rindex.push_back(ri_destination);
+      points.push_back(destination);
+    } else if ((sourceHeight_ + 0.5) >=
+               lastElement_) { // source particle is above maximum height
       ri_source =
           refractivityTable_.back() +
           slopeRefrUpper_ * std::abs((sourceZ_ - heightTable_.back()) * inverseStep_) + 1;

@@ -215,7 +215,8 @@ namespace corsika::kokkos::application {
         if (options.radioBackend_ == "kokkos") {
           cfg.radio_ = radio::atmosphere::make_radio_config(
               g.environment_, g.injectionPosition_, g.surface_, g.propagationStep_,
-              o.coreasDetector_, o.zhsDetector_, true, event.radioZhsEnabled_);
+              o.coreasDetector_, o.zhsDetector_, true, event.radioZhsEnabled_,
+              event.radioRefractivityInterpolation_);
           cfg.radio_.fixedPointFieldLimitVPerM_ = options.gpuRadioFieldLimit_;
           cfg.radio_.deterministic_ = options.gpuDeterministic_;
           cfg.radio_.trackDiagnostics_ = options.gpuRadioTrackDiagnostics_;

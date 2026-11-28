@@ -33,12 +33,14 @@ namespace corsika::kokkos {
     upload(models_, "full environment models", host.models_, host.modelCount_);
     upload(composition_, "full environment composition", host.composition_,
            host.componentCount_);
+    upload(refractiveIndices_, "full environment refractive indices",
+           host.refractiveIndices_, host.refractiveIndexCount_);
   }
 
   template <typename TExecutionSpace>
   auto EnvironmentStorage<TExecutionSpace>::getView() const -> view_type {
     return {typename view_type::tree_type(nodes_, shapes_, children_, exclusions_),
-            models_, composition_};
+            models_, composition_, refractiveIndices_};
   }
 
   template <typename TExecutionSpace>
@@ -53,7 +55,9 @@ namespace corsika::kokkos {
             static_cast<std::uint32_t>(children_.size()),
             static_cast<std::uint32_t>(exclusions_.size()),
             static_cast<std::uint32_t>(models_.size()),
-            static_cast<std::uint32_t>(composition_.size())};
+            static_cast<std::uint32_t>(composition_.size()),
+            refractiveIndices_.data(),
+            static_cast<std::uint32_t>(refractiveIndices_.size())};
   }
 
   template <typename TExecutionSpace>
@@ -62,7 +66,8 @@ namespace corsika::kokkos {
            shapes_.span() * sizeof(EnvironmentShape) +
            (children_.span() + exclusions_.span()) * sizeof(std::int32_t) +
            models_.span() * sizeof(EnvironmentModel) +
-           composition_.span() * sizeof(EnvironmentComponent);
+           composition_.span() * sizeof(EnvironmentComponent) +
+           refractiveIndices_.span() * sizeof(double);
   }
 
 } // namespace corsika::kokkos

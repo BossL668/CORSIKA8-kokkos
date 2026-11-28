@@ -249,11 +249,11 @@ TEST_CASE("Five layer atmosphere retains native frozen axis grammage and inverse
   auto const frame = make_rotation(make_translation(root, {1_km, -2_km, 3_km}),
                                    QuantityVector<dimensionless_d>{1., 2., 3.}, 0.7);
   Point const center(frame, 0_m, 0_m, 0_m);
-  Point const reference(frame, 0_m, 0_m, constants::EarthRadius::Mean);
   Environment<model_interface_type> environment;
   create_5layer_atmosphere<model_interface_type, gladstone_extra_type>(
-      environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-      Medium::AirDry1Atm, MagneticFieldVector(frame, {11_uT, -22_uT, 33_uT}));
+      environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+      MagneticFieldVector(frame, {11_uT, -22_uT, 33_uT}));
   unsigned layers{};
   environment.getUniverse()->walk([&](auto const& node) {
     if (!node.hasModelProperties()) { return; }

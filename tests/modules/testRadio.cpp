@@ -1553,7 +1553,8 @@ TEST_CASE("Propagators") {
     EnvType env;
 
     create_5layer_atmosphere<EnvironmentInterface, MyExtraEnv2>(
-        env, AtmosphereId::LinsleyUSStd, center_, n0, surface_, Medium::AirDry1Atm,
+        env, AtmosphereId::LinsleyUSStd, center_, n0,
+        get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
         MagneticFieldVector{rootCS, 0_T, 0_uT, 0_T});
 
     // create a particle
@@ -1611,6 +1612,36 @@ TEST_CASE("Propagators") {
       CHECK(std::equal(
           P1.begin(), P1.end(), path.begin(),
           [](Point const& a, Point const& b) { return (a - b).getNorm() / 1_m < 1e-5; }));
+    }
+
+    SECTION("C7-style linear lookup uses the same height table for local values") {
+      auto linear = make_tabulated_flat_atmosphere_radio_propagator(
+          env, upperBoundary_, p0, step_, radio::RefractivityInterpolation::Linear);
+      Point const pHalf(rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 0.5_m});
+      Point const pOneHalf(rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 1.5_m});
+      auto const linearPaths = linear.propagate(particle1, pHalf, pOneHalf);
+      auto const* const universe = env.getUniverse().get();
+      auto const nAtZero =
+          universe->getContainingNode(p0)->getModelProperties().getRefractiveIndex(p0);
+      auto const nAtOne =
+          universe
+              ->getContainingNode(
+                  Point(rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 1_m}))
+              ->getModelProperties()
+              .getRefractiveIndex(
+                  Point(rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 1_m}));
+      REQUIRE(linearPaths.size() == 1);
+      CHECK(linearPaths.front().refractive_index_source_ ==
+            Approx(0.5 * (nAtZero + nAtOne)));
+      CHECK(linearPaths.front().refractive_index_destination_ ==
+            Approx(0.5 *
+                   (nAtOne +
+                    universe
+                        ->getContainingNode(
+                            Point(rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 2_m}))
+                        ->getModelProperties()
+                        .getRefractiveIndex(Point(
+                            rootCS, {0_m, 0_m, constants::EarthRadius::Mean + 2_m})))));
     }
   } // END: SECTION("Tabulated Flat Atmosphere Propagator w/ Gladstone-Dale Refractive
     // Index")

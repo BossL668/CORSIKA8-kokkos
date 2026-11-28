@@ -158,7 +158,7 @@ namespace radio_accumulator_reference {
       }
 
     } // namespace detail
-  }   // namespace em
+  } // namespace em
   namespace detail {
     using namespace ::radio_reference;
 
@@ -211,6 +211,7 @@ namespace radio_accumulator_reference {
       SAME(propagation.slope_integrated_refractivity_upper);
       SAME(propagation.refractivity);
       SAME(propagation.integrated_refractivity);
+      SAME(propagation.linear_interpolation);
 #undef SAME
       return sameObservers(a.coreas_observers, b.coreas_observers) &&
              sameObservers(a.zhs_observers, b.zhs_observers);
@@ -733,6 +734,7 @@ namespace radio_accumulator_reference {
       propagation_.integrated_refractivity = integrated_refractivity_.data();
       propagation_.table_size = refractivity_.extent(0);
       propagation_.zhs_subtrack_refinement = requested.zhs_subtrack_refinement;
+      propagation_.linear_interpolation = requested.propagation.linear_interpolation;
       allocateWaveforms(coreas_bins_, coreas_fixed_, coreas_floating_, coreas_waveforms_,
                         "c8_kokkos_coreas_waveforms");
       allocateWaveforms(zhs_bins_, zhs_fixed_, zhs_floating_, zhs_waveforms_,
@@ -1214,7 +1216,8 @@ namespace radio_accumulator_reference {
       auto counters = counters_;
       Kokkos::parallel_for(
           Coreas && Zhs ? "c8_kokkos_coreas_zhs_direct"
-                        : Coreas ? "c8_kokkos_coreas_direct" : "c8_kokkos_zhs_direct",
+          : Coreas      ? "c8_kokkos_coreas_direct"
+                        : "c8_kokkos_zhs_direct",
           Kokkos::RangePolicy<ExecutionSpace>(execution, 0, pairs),
           KOKKOS_LAMBDA(std::size_t const pair_index) {
             auto const track_index = pair_index / observer_count;
@@ -1267,7 +1270,8 @@ namespace radio_accumulator_reference {
         Kokkos::Experimental::UniqueToken<ExecutionSpace> thread_tokens(execution);
         Kokkos::parallel_for(
             Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
-                          : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled",
+            : Coreas      ? "c8_kokkos_coreas_tiled"
+                          : "c8_kokkos_zhs_tiled",
             Policy(execution, league_size, 1), KOKKOS_LAMBDA(Member const& team) {
               auto const thread_slot = thread_tokens.acquire();
               auto thread_coreas_waveforms = coreas_waveforms;
@@ -1331,9 +1335,9 @@ namespace radio_accumulator_reference {
         auto const team_size = std::min(team_size_, tile_lanes);
         auto policy = Policy(execution, league_size, team_size);
         policy.set_scratch_size(0, Kokkos::PerTeam(sizeof(RadioTileScratch)));
-        auto const label =
-            Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
-                          : Coreas ? "c8_kokkos_coreas_tiled" : "c8_kokkos_zhs_tiled";
+        auto const label = Coreas && Zhs ? "c8_kokkos_coreas_zhs_tiled"
+                           : Coreas      ? "c8_kokkos_coreas_tiled"
+                                         : "c8_kokkos_zhs_tiled";
         // Sparse observer tiles and CoREAS-only work keep the original kernel:
         // their counters do not repay the extra team-reduction overhead.
         // Small track batches already use the unchanged projectDirect() path.

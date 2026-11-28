@@ -54,6 +54,7 @@ namespace corsika::kokkos {
     Kokkos::View<std::int32_t*, TExecutionSpace> children_, exclusions_;
     Kokkos::View<EnvironmentModel*, TExecutionSpace> models_;
     Kokkos::View<EnvironmentComponent*, TExecutionSpace> composition_;
+    Kokkos::View<double*, TExecutionSpace> refractiveIndices_;
 
     template <typename TView, typename T>
     static void upload(TView& out, char const* name, T const* data, std::uint32_t count);

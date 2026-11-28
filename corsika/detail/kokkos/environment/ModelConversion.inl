@@ -10,6 +10,7 @@
 #include <corsika/media/IDensityModelExport.hpp>
 #include <corsika/media/IRefractivityModelExport.hpp>
 #include <corsika/media/IUniformMagneticFieldExport.hpp>
+#include <corsika/media/RefractiveIndexTable.hpp>
 
 #include <cstddef>
 #include <cmath>
@@ -22,6 +23,20 @@ namespace corsika::kokkos {
   inline EnvironmentModel export_model(TModel const& model,
                                        CoordinateSystemPtr const& coordinateSystem,
                                        std::vector<EnvironmentComponent>& composition) {
+    auto const* exporter = dynamic_cast<IRefractivityModelExport const*>(&model);
+    if (exporter && exporter->exportRefractivity().kind_ ==
+                        RefractivityModelParameters::Kind::Tabulated)
+      throw std::invalid_argument(
+          "Tabulated model export requires a refractive-index array");
+    std::vector<double> unused;
+    return export_model(model, coordinateSystem, composition, unused);
+  }
+
+  template <typename TModel>
+  inline EnvironmentModel export_model(TModel const& model,
+                                       CoordinateSystemPtr const& coordinateSystem,
+                                       std::vector<EnvironmentComponent>& composition,
+                                       std::vector<double>& refractiveIndices) {
     if (!coordinateSystem) {
       throw std::invalid_argument("model export requires a common coordinate system");
     }
@@ -86,6 +101,18 @@ namespace corsika::kokkos {
         }
         result.refractivityKind_ = EnvironmentModel::Refractivity::ExponentialFirn;
         break;
+      case RefractivityModelParameters::Kind::Tabulated: {
+        if (!refractivity.table_ || !refractivity.tableCenter_ ||
+            !refractivity.tableCenter_->getCoordinateSystem())
+          throw std::invalid_argument(
+              "Tabulated refractivity export has no table or geometry");
+        result.refractivityKind_ = EnvironmentModel::Refractivity::Tabulated;
+        auto const center = refractivity.tableCenter_->getCoordinates(coordinateSystem);
+        for (int component = 0; component < 3; ++component)
+          result.refractivityCenterM_[component] = center[component] / 1_m;
+        result.refractivitySeaLevelRadiusM_ = refractivity.tableSeaLevelRadius_ / 1_m;
+        break;
+      }
       default:
         throw std::invalid_argument("unsupported exported refractivity kind");
     }
@@ -128,6 +155,18 @@ namespace corsika::kokkos {
     result.compositionBegin_ = static_cast<std::uint32_t>(begin);
     result.compositionCount_ = static_cast<std::uint32_t>(count);
     composition.reserve(begin + count);
+    if (refractivity.table_) {
+      auto const& indices = refractivity.table_->getIndices();
+      auto const found = std::search(refractiveIndices.begin(), refractiveIndices.end(),
+                                     indices.begin(), indices.end());
+      auto const offset = static_cast<std::size_t>(found - refractiveIndices.begin());
+      if (offset > maximumIndex || indices.size() > maximumIndex - offset)
+        throw std::length_error("Refractivity table exceeds the supported array size");
+      result.refractivityTableBegin_ = static_cast<std::uint32_t>(offset);
+      result.refractivityTableCount_ = static_cast<std::uint32_t>(indices.size());
+      if (found == refractiveIndices.end())
+        refractiveIndices.insert(refractiveIndices.end(), indices.begin(), indices.end());
+    }
     for (std::size_t component = 0; component < count; ++component) {
       composition.push_back(
           {static_cast<std::int32_t>(codes[component]), fractions[component]});

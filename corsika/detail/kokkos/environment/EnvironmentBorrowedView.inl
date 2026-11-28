@@ -6,8 +6,17 @@
  */
 
 #pragma once
+#include <corsika/kokkos/environment/ModelEvaluation.hpp>
 
 namespace corsika::kokkos {
+
+  CORSIKA_HOST_DEVICE inline double EnvironmentBorrowedView::getRefractiveIndex(
+      node_index_type node, double const (&positionM)[3]) const {
+    auto const* model = getModel(node);
+    return model ? refractive_index(*model, positionM, data_.refractiveIndices_,
+                                    data_.refractiveIndexCount_)
+                 : model_evaluation_detail::not_a_number();
+  }
 
   CORSIKA_HOST_DEVICE inline EnvironmentBorrowedView::EnvironmentBorrowedView(
       EnvironmentDataView data)

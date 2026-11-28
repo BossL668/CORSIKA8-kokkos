@@ -50,6 +50,14 @@ namespace corsika::kokkos {
       TModel const& model, CoordinateSystemPtr const& coordinateSystem,
       std::vector<EnvironmentComponent>& composition);
 
+  /// Also exports tabulated refractive indices into an owned numeric array.
+  /// Identical tables share an offset; the model stores no host pointer.
+  template <typename TModel>
+  [[nodiscard]] EnvironmentModel export_model(
+      TModel const& model, CoordinateSystemPtr const& coordinateSystem,
+      std::vector<EnvironmentComponent>& composition,
+      std::vector<double>& refractiveIndices);
+
 } // namespace corsika::kokkos
 
 #include <corsika/detail/kokkos/environment/ModelConversion.inl>

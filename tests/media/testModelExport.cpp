@@ -307,15 +307,16 @@ TEST_CASE("Gladstone Dale export keeps the original two factors separate",
   Point const anchor(frame, 0_m, 0_m, 0_m);
   Point const reference(frame, 0_m, 0_m, 15_m);
   auto const density = 1.25_kg / cube(1_m);
+  auto const referenceDensity = 1.3_kg / cube(1_m);
   double const referenceIndex = 1.000312;
   MagneticFieldVector const field(root, {10_uT, -20_uT, 30_uT});
   using flat_type = GladstoneDaleRefractiveIndex<
       UniformMagneticField<FlatExponential<model_interface>>>;
   using sliding_type = UniformMagneticField<
       GladstoneDaleRefractiveIndex<SlidingPlanarExponential<model_interface>>>;
-  flat_type flat(referenceIndex, reference, field, anchor,
+  flat_type flat(referenceIndex, referenceDensity, field, anchor,
                  DirectionVector(frame, {0., 0., 1.}), density, -800_m, composition());
-  sliding_type sliding(field, referenceIndex, reference, anchor, density, -800_m,
+  sliding_type sliding(field, referenceIndex, referenceDensity, anchor, density, -800_m,
                        composition(), 5_m);
   std::array<model_interface const*, 2> const models{&flat, &sliding};
   for (auto const* model : models) {
@@ -328,7 +329,7 @@ TEST_CASE("Gladstone Dale export keeps the original two factors separate",
     auto const parameters = exporter->exportRefractivity();
     REQUIRE(parameters.kind_ == refractivity_kind::GladstoneDale);
     REQUIRE(parameters.value_ == referenceIndex - 1.);
-    REQUIRE(parameters.inverseReferenceDensity_ == 1. / model->getMassDensity(reference));
+    REQUIRE(parameters.inverseReferenceDensity_ == 1. / referenceDensity);
     std::array<Point, 3> const points{reference, Point(frame, 0_m, 0_m, 30_m),
                                       Point(frame, 4_m, 5_m, 20_m)};
     for (std::size_t index = 0; index < points.size(); ++index) {
@@ -344,7 +345,6 @@ TEST_CASE("Gladstone Dale export keeps the original two factors separate",
 
 TEST_CASE("Export reads stored parameters without evaluating density or refractivity",
           "[model_export]") {
-  auto const root = get_root_CoordinateSystem();
   auto const density = 1.2_kg / cube(1_m);
   using interface_type = IRefractiveIndexModel<IMediumModel>;
   CountingRefractivity<CountingDensity<interface_type>> uniform(1.0003, density,
@@ -357,12 +357,13 @@ TEST_CASE("Export reads stored parameters without evaluating density or refracti
   REQUIRE(uniform.refractiveCalls_ == 0);
 
   GladstoneDaleRefractiveIndex<CountingDensity<interface_type>> gladstone(
-      1.000312, Point(root, 0_m, 0_m, 0_m), density, composition());
-  // Native construction evaluates the reference density once. Export must not do so.
-  REQUIRE(gladstone.calls_ == 1);
+      1.000312, 2 * density, density, composition());
+  // Both construction and export use the supplied density, without querying the layer.
+  REQUIRE(gladstone.calls_ == 0);
   REQUIRE(gladstone.exportDensity().referenceDensity_ == density);
   REQUIRE(gladstone.exportRefractivity().value_ == 1.000312 - 1.);
-  REQUIRE(gladstone.calls_ == 1);
+  REQUIRE(gladstone.exportRefractivity().inverseReferenceDensity_ == 1. / (2 * density));
+  REQUIRE(gladstone.calls_ == 0);
 }
 
 TEST_CASE("Independent unsupported models do not acquire optional export contracts",
@@ -396,8 +397,9 @@ TEST_CASE("Five layer atmosphere exports actual composed model parameters",
       IRefractiveIndexModel<IMediumPropertyModel<IMagneticFieldModel<IMediumModel>>>;
   Environment<interface_type> environment;
   create_5layer_atmosphere<interface_type, atmosphere_extras>(
-      environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-      Medium::AirDry1Atm, field);
+      environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+      field);
 
   unsigned homogeneousCount{};
   unsigned exponentialCount{};
@@ -442,7 +444,10 @@ TEST_CASE("Five layer atmosphere exports actual composed model parameters",
     REQUIRE(refractivity.kind_ == refractivity_kind::GladstoneDale);
     REQUIRE(refractivity.value_ == 1.000312 - 1.);
     REQUIRE(refractivity.inverseReferenceDensity_ ==
-            1. / native.getMassDensity(reference));
+            1. / environment.getUniverse()
+                     ->getContainingNode(reference)
+                     ->getModelProperties()
+                     .getMassDensity(reference));
     REQUIRE(native.getNuclearComposition().getComponents() ==
             standardAirComposition.getComponents());
     REQUIRE(native.getNuclearComposition().getFractions() ==

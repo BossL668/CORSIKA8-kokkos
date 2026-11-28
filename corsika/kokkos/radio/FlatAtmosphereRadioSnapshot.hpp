@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <vector>
+#include <corsika/modules/radio/RadioPropagationOptions.hpp>
 
 namespace corsika::kokkos::radio {
   /** Host-owned production refractivity table, with nearest-bin lookup and endpoint
@@ -33,5 +34,7 @@ namespace corsika::kokkos::radio {
     double slopeIntegratedRefractivityUpper_{};
     std::vector<double> refractivity_{};
     std::vector<double> integratedRefractivity_{};
+    ::corsika::radio::RefractivityInterpolation interpolation_{
+        ::corsika::radio::RefractivityInterpolation::Nearest};
   };
 } // namespace corsika::kokkos::radio

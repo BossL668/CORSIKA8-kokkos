@@ -67,11 +67,22 @@ namespace corsika::kokkos {
     // kinds must also distinguish the new exported parameters on reuse.
     for (unsigned i = 0; i < tree.modelCount_; ++i) {
       auto const& model = tree.models_[i];
+      if (model.refractivityKind_ == EnvironmentModel::Refractivity::Tabulated) {
+        add(model.refractivityTableBegin_);
+        add(model.refractivityTableCount_);
+        add(model.refractivitySeaLevelRadiusM_);
+        for (double value : model.refractivityCenterM_) add(value);
+      }
       if (model.densityKind_ == EnvironmentModel::Density::ExponentialFirn ||
           model.refractivityKind_ == EnvironmentModel::Refractivity::ExponentialFirn) {
         add(model.densityDeficitGPerCm3_);
         add(model.refractiveIndexDeficit_);
       }
+    }
+    if (tree.refractiveIndexCount_) {
+      add(tree.refractiveIndexCount_);
+      for (unsigned i = 0; i < tree.refractiveIndexCount_; ++i)
+        add(tree.refractiveIndices_[i]);
     }
     return key;
   }

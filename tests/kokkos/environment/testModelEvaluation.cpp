@@ -176,12 +176,14 @@ TEST_CASE(
     uniform_extra_type<SlidingPlanarExponential<model_interface_type>> sliding(
         1.000312, Medium::AirDry1Atm, field, anchor, rho, scale, mixture, 7_m);
     gladstone_extra_type<HomogeneousMedium<model_interface_type>> homogeneousGD(
-        1.000312, reference, Medium::AirDry1Atm, field, rho, mixture);
-    gladstone_extra_type<FlatExponential<model_interface_type>> flatGD(
-        1.000312, reference, Medium::AirDry1Atm, field, anchor, axis, rho, scale,
+        1.000312, homogeneous.getMassDensity(reference), Medium::AirDry1Atm, field, rho,
         mixture);
+    gladstone_extra_type<FlatExponential<model_interface_type>> flatGD(
+        1.000312, flat.getMassDensity(reference), Medium::AirDry1Atm, field, anchor, axis,
+        rho, scale, mixture);
     gladstone_extra_type<SlidingPlanarExponential<model_interface_type>> slidingGD(
-        1.000312, reference, Medium::AirDry1Atm, field, anchor, rho, scale, mixture, 7_m);
+        1.000312, sliding.getMassDensity(reference), Medium::AirDry1Atm, field, anchor,
+        rho, scale, mixture, 7_m);
     std::array<model_interface_type const*, 6> const models{
         &homogeneous, &flat, &sliding, &homogeneousGD, &flatGD, &slidingGD};
     std::array<Point, 4> const points{anchor, reference,
@@ -208,11 +210,11 @@ TEST_CASE("Five layer atmosphere point values match native density and refractiv
   auto const frame =
       make_rotation(translated, QuantityVector<dimensionless_d>{1., 2., 3.}, 0.7);
   Point const center(frame, 0_m, 0_m, 0_m);
-  Point const reference(frame, 0_m, 0_m, constants::EarthRadius::Mean);
   Environment<model_interface_type> environment;
   create_5layer_atmosphere<model_interface_type, gladstone_extra_type>(
-      environment, AtmosphereId::LinsleyUSStd, center, 1.000312, reference,
-      Medium::AirDry1Atm, MagneticFieldVector(frame, {11_uT, -22_uT, 33_uT}));
+      environment, AtmosphereId::LinsleyUSStd, center, 1.000312,
+      get_atmosphere_sea_level_density(AtmosphereId::LinsleyUSStd), Medium::AirDry1Atm,
+      MagneticFieldVector(frame, {11_uT, -22_uT, 33_uT}));
   unsigned layers{};
   environment.getUniverse()->walk([&](auto const& node) {
     if (!node.hasModelProperties()) { return; }

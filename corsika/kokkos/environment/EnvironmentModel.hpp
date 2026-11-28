@@ -38,7 +38,8 @@ namespace corsika::kokkos {
       Unavailable,
       Uniform,
       GladstoneDale,
-      ExponentialFirn
+      ExponentialFirn,
+      Tabulated
     };
 
     Density densityKind_{Density::Invalid};
@@ -62,6 +63,11 @@ namespace corsika::kokkos {
     double densityDeficitGPerCm3_{};
     //! Firn: refractivityValue_ is the deep index; subtract this surface deficit.
     double refractiveIndexDeficit_{};
+    //! Tabulated n on a 1 m ASL grid; indices address the snapshot's separate array.
+    std::uint32_t refractivityTableBegin_{};
+    std::uint32_t refractivityTableCount_{};
+    double refractivityCenterM_[3]{};
+    double refractivitySeaLevelRadiusM_{};
   };
 
 } // namespace corsika::kokkos

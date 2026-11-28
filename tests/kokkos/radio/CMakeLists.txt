@@ -34,6 +34,15 @@ add_subdirectory (accumulator)
 add_subdirectory (host)
 add_subdirectory (firn)
 
+add_executable (testAntennaLayout testAntennaLayout.cpp)
+target_link_libraries (testAntennaLayout PRIVATE CORSIKA8KokkosAntennaLayout
+  Catch2::Catch2WithMain)
+target_compile_features (testAntennaLayout PRIVATE cxx_std_17)
+add_test (NAME testAntennaLayout COMMAND testAntennaLayout
+  -o ${PROJECT_BINARY_DIR}/test_outputs/junit-testAntennaLayout.xml -r junit)
+set_tests_properties (testAntennaLayout PROPERTIES LABELS "kokkos;radio;antenna"
+  TIMEOUT 60)
+
 # Compile the actual execution-space queries with the selected device compiler.
 corsika_kokkos_device_test (testRadioProjection
   testRadioProjection.cpp

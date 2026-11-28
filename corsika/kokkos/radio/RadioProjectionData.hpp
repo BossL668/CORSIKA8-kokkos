@@ -8,6 +8,7 @@
 #pragma once
 
 #include <corsika/kokkos/ScalarPhysicalConstants.hpp>
+#include <corsika/modules/radio/RadioPropagationOptions.hpp>
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
@@ -61,6 +62,8 @@ namespace corsika::kokkos::radio {
     double const* integratedRefractivity_{};
     std::size_t tableSize_{};
     std::uint32_t zhsSubtrackRefinement_{1};
+    ::corsika::radio::RefractivityInterpolation interpolation_{
+        ::corsika::radio::RefractivityInterpolation::Nearest};
   };
 
   struct RadioWaveformView {

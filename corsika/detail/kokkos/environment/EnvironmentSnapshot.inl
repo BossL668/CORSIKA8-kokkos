@@ -38,7 +38,8 @@ namespace corsika::kokkos {
       // only the first occurrence, using pointer identity rather than values.
       if (modelIndex >= 0 && static_cast<std::size_t>(modelIndex) == models_.size()) {
         models_.push_back(export_model(*topology_.getNativeModel(modelIndex),
-                                       coordinateSystem_, composition_));
+                                       coordinateSystem_, composition_,
+                                       refractiveIndices_));
       }
     }
   }

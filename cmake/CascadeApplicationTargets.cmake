@@ -19,6 +19,10 @@ function (corsika_add_cascade_application SOURCE_ROOT NATIVE_TARGET)
   target_include_directories (CORSIKA8CascadeApplication BEFORE PUBLIC
     $<BUILD_INTERFACE:${SOURCE_ROOT}> $<INSTALL_INTERFACE:include>)
   target_link_libraries (CORSIKA8CascadeApplication PUBLIC ${NATIVE_TARGET})
+  if (TARGET CORSIKA8::KokkosAntennaLayout)
+    target_link_libraries (CORSIKA8CascadeApplication PUBLIC
+      CORSIKA8::KokkosAntennaLayout)
+  endif ()
 
   if (TARGET CORSIKA8::ApplicationSupport)
     target_link_libraries (CORSIKA8CascadeApplication PUBLIC CORSIKA8::ApplicationSupport)

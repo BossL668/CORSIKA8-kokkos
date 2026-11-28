@@ -44,6 +44,9 @@ namespace radio_accumulator_test {
         a.propagation_.slopeIntegratedRefractivityUpper_;
     b.propagation.refractivity = a.propagation_.refractivity_;
     b.propagation.integrated_refractivity = a.propagation_.integratedRefractivity_;
+    b.propagation.linear_interpolation =
+        a.propagation_.interpolation_ ==
+        ::corsika::radio::RefractivityInterpolation::Linear;
     for (auto const& o : a.coreasObservers_)
       b.coreas_observers.push_back(to_reference(o));
     for (auto const& o : a.zhsObservers_) b.zhs_observers.push_back(to_reference(o));

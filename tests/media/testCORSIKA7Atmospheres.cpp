@@ -36,3 +36,23 @@ TEST_CASE("CORSIKA7Atmospheres") {
             static_pow<3>(1_cm) ==
         Approx(1222.6562 / 994186.38));
 }
+
+TEST_CASE("Sea-level density lookup matches each atmosphere's sea-level layer") {
+  auto const frame = get_root_CoordinateSystem();
+  Point const center(frame, 0_m, 0_m, 0_m);
+  Point const seaLevel(frame, 0_m, 0_m, constants::EarthRadius::Mean);
+  for (unsigned i = 0; i < static_cast<unsigned>(AtmosphereId::LastAtmosphere); ++i) {
+    auto const id = static_cast<AtmosphereId>(i);
+    CAPTURE(i);
+    auto builder = make_layered_spherical_atmosphere_builder<IMediumModel>::create(
+        center, constants::EarthRadius::Mean);
+    builder.setNuclearComposition(standardAirComposition);
+    auto const& firstLayer = atmosphereParameterList.at(i).front();
+    auto const* node = builder.addExponentialLayer(
+        firstLayer.offset, firstLayer.scaleHeight, firstLayer.altitude);
+    auto const density = node->getModelProperties().getMassDensity(seaLevel);
+    CHECK(get_atmosphere_sea_level_density(id) == density);
+  }
+  CHECK_THROWS_AS(get_atmosphere_sea_level_density(AtmosphereId::LastAtmosphere),
+                  std::out_of_range);
+}

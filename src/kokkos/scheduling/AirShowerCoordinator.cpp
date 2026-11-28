@@ -818,8 +818,8 @@ namespace corsika::kokkos::coordinator {
                     key.rfind("--prefix-", 0) != 0 &&
                     key.rfind("--radio-track-", 0) != 0 && key != "--",
                 "Multi-GPU coordinator owns or does not support option: " + key);
-        if (key == "--antenna-file" || key == "--gpu-aux-cache-dir" ||
-            key == "--kokkos-tuning-cache") {
+        if (key == "--antenna-file" || key == "--refractivity-file" ||
+            key == "--gpu-aux-cache-dir" || key == "--kokkos-tuning-cache") {
           auto eq = o.physics_[i].find('=');
           if (eq == std::string::npos) {
             require(i + 1 < o.physics_.size(), key + " needs a path");

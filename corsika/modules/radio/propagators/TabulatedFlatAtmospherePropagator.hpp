@@ -12,6 +12,7 @@
 #include <corsika/framework/core/PhysicalConstants.hpp>
 #include <corsika/framework/core/PhysicalUnits.hpp>
 #include <corsika/modules/radio/propagators/RadioPropagator.hpp>
+#include <corsika/modules/radio/RadioPropagationOptions.hpp>
 
 namespace corsika {
 
@@ -38,7 +39,9 @@ namespace corsika {
      *
      */
     TabulatedFlatAtmospherePropagator(TEnvironment const& env, Point const& upperLimit,
-                                      Point const& lowerLimit, LengthType const step);
+                                      Point const& lowerLimit, LengthType const step,
+                                      radio::RefractivityInterpolation interpolation =
+                                          radio::RefractivityInterpolation::Nearest);
 
     /**
      * Return the collection of paths from `source` to `destination`.
@@ -73,7 +76,8 @@ namespace corsika {
     double slopeIntRefrUpper_; ///< used to interpolate integrated refractivity for
                                ///< particles above the highest point.
     double lastElement_;       ///< last index of tables.
-    std::deque<Point> points;  ///< the points that the signal has propagated through.
+    radio::RefractivityInterpolation interpolation_;
+    std::deque<Point> points; ///< the points that the signal has propagated through.
     std::vector<double>
         rindex; ///< the refractive index values along the signal propagation path.
 
@@ -81,12 +85,13 @@ namespace corsika {
 
   template <typename TEnvironment>
   TabulatedFlatAtmospherePropagator<TEnvironment>
-  make_tabulated_flat_atmosphere_radio_propagator(TEnvironment const& env,
-                                                  Point const& upperLimit,
-                                                  Point const& lowerLimit,
-                                                  LengthType const step) {
+  make_tabulated_flat_atmosphere_radio_propagator(
+      TEnvironment const& env, Point const& upperLimit, Point const& lowerLimit,
+      LengthType const step,
+      radio::RefractivityInterpolation interpolation =
+          radio::RefractivityInterpolation::Nearest) {
     return TabulatedFlatAtmospherePropagator<TEnvironment>(env, upperLimit, lowerLimit,
-                                                           step);
+                                                           step, interpolation);
   }
 
 } // namespace corsika

@@ -77,7 +77,8 @@ namespace radio_test {
               n,
               integral,
               p.refractivity_.size(),
-              c.zhsSubtrackRefinement_};
+              c.zhsSubtrackRefinement_,
+              p.interpolation_ == ::corsika::radio::RefractivityInterpolation::Linear};
     }
     static observer_type observer(cr::RadioObserverSnapshot const& p, std::size_t offset,
                                   bool potential, bool integer, double limit) {
@@ -168,7 +169,8 @@ namespace radio_test {
               n,
               integral,
               p.refractivity_.size(),
-              c.zhsSubtrackRefinement_};
+              c.zhsSubtrackRefinement_,
+              p.interpolation_};
     }
     static observer_type observer(cr::RadioObserverSnapshot const& p, std::size_t offset,
                                   bool potential, bool integer, double limit) {

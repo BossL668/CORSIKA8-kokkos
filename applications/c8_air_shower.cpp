@@ -23,6 +23,8 @@
 #include <corsika/framework/process/SwitchProcessSequence.hpp>
 #include <corsika/framework/random/RNGManager.hpp>
 #include <corsika/kokkos/application/cascade/WorkerSession.hpp>
+#include <corsika/kokkos/application/cascade/atmosphere/AtmosphereConfigWriter.hpp>
+#include <corsika/kokkos/radio/AntennaLayout.hpp>
 #include <corsika/framework/random/PowerLawDistribution.hpp>
 #include <corsika/framework/utility/CorsikaFenv.hpp>
 #include <corsika/framework/utility/SaveBoostHistogram.hpp>
@@ -39,6 +41,7 @@
 #include <corsika/media/Environment.hpp>
 #include <corsika/media/GeomagneticModel.hpp>
 #include <corsika/media/GladstoneDaleRefractiveIndex.hpp>
+#include <corsika/media/LinearTabulatedRefractiveIndex.hpp>
 #include <corsika/media/HomogeneousMedium.hpp>
 #include <corsika/media/IMagneticFieldModel.hpp>
 #include <corsika/media/LayeredSphericalAtmosphereBuilder.hpp>
@@ -72,11 +75,12 @@
 
 #include <corsika/modules/radio/CoREAS.hpp>
 #include <corsika/modules/radio/RadioProcess.hpp>
+#include <corsika/modules/radio/RadioPropagationOptions.hpp>
 #include <corsika/modules/radio/ZHS.hpp>
 #include <corsika/modules/radio/observers/Observer.hpp>
 #include <corsika/modules/radio/observers/TimeDomainObserver.hpp>
 #include <corsika/modules/radio/detectors/ObserverCollection.hpp>
-#include <corsika/modules/radio/propagators/TabulatedFlatAtmospherePropagator.hpp>
+#include <corsika/modules/radio/propagators/ConfigurableRadioPropagator.hpp>
 
 #include <corsika/setup/SetupStack.hpp>
 #include <corsika/setup/SetupTrajectory.hpp>
@@ -88,10 +92,13 @@
 #include <CLI/Config.hpp>
 #include <CLI/Formatter.hpp>
 
+#include <array>
 #include <cstdlib>
+#include <exception>
 #include <fstream>
 #include <iomanip>
 #include <limits>
+#include <map>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -146,6 +153,10 @@ long registerRandomStreams(long seed) {
 template <typename T>
 using MyExtraEnv =
     GladstoneDaleRefractiveIndex<MediumPropertyModel<UniformMagneticField<T>>>;
+
+template <typename T>
+using TabulatedExtraEnv =
+    LinearTabulatedRefractiveIndex<MediumPropertyModel<UniformMagneticField<T>>>;
 
 std::vector<std::tuple<double, double, double>> read_antenna_positions(
     std::string const& filename) {
@@ -231,6 +242,47 @@ int main(int argc, char** argv) try {
       ->group("Primary");
 
   //////// Config options ////////
+
+  std::map<std::string, AtmosphereId> atmosphereChoices{
+      {"USStdBK", AtmosphereId::USStdBK}};
+  std::string atmosphereName{"USStdBK"};
+  app.add_option("--atmosphere", atmosphereName,
+                 "Five-layer density profile")
+      ->check(CLI::IsMember(atmosphereChoices))
+      ->default_val("USStdBK")
+      ->group("Config");
+  double seaLevelIndex = 1.000327;
+  app.add_option("--sea-level-refractive-index", seaLevelIndex,
+                 "Override the GD reference n at sea level; otherwise use the "
+                 "selected profile's reference (USStdBK: 1.000327)")
+      ->check(CLI::Range(1., 1.01))
+      ->group("Radio");
+  std::string refractivityFile;
+  app.add_option(
+         "--refractivity-file", refractivityFile,
+         "Independent C8 table: height_km density_g_cm3 depth_g_cm2 n_minus_1; bypass GD")
+      ->check(CLI::ExistingFile)
+      ->excludes("--sea-level-refractive-index")
+      ->group("Radio");
+  std::string radioInterpolationName{"nearest"};
+  app.add_option(
+         "--radio-refractivity-interpolation", radioInterpolationName,
+         "Lookup mode for tabulated radio refractivity: nearest or C7-style linear")
+      ->check(CLI::IsMember({"nearest", "linear"}))
+      ->default_val("nearest")
+      ->group("Radio");
+  std::string radioPropagationName{"flat"};
+  app.add_option("--radio-propagator", radioPropagationName,
+                 "Radio path algorithm: flat table or numerical line integration")
+      ->check(CLI::IsMember({"flat", "numerical"}))
+      ->default_val("flat")
+      ->group("Radio");
+  double radioNumericalStepM{100.};
+  app.add_option("--radio-numerical-step", radioNumericalStepM,
+                 "Step size in m for --radio-propagator numerical")
+      ->check(CLI::Range(1., 1.e5))
+      ->default_val(100.)
+      ->group("Radio");
 
   std::string profile_crossings{"original-c8"};
   app.add_option("--profile-crossings", profile_crossings,
@@ -365,11 +417,79 @@ int main(int argc, char** argv) try {
       ->default_val(0)
       ->check(CLI::Range(0, 20))
       ->group("Radio");
+  std::string antennaPatternOption{"starship"};
+  app.add_option("--antenna-pattern", antennaPatternOption,
+                 "Generated antenna layout: starship, dense, adaptive, one-arm, or none")
+      ->check(CLI::IsMember({"starship", "dense", "adaptive", "one-arm", "none"}))
+      ->default_val("starship")
+      ->group("Radio");
+  double antennaMaxRadiusM{500.};
+  app.add_option("--antenna-max-radius", antennaMaxRadiusM,
+                 "Maximum radius of a generated antenna layout in m")
+      ->check(CLI::Range(1., 1.e6))
+      ->default_val(500.)
+      ->group("Radio");
+  double antennaRingHalfWidthM{40.};
+  app.add_option("--antenna-ring-half-width", antennaRingHalfWidthM,
+                 "Half-width of the adaptive Cherenkov ring band in m")
+      ->check(CLI::Range(0., 1.e6))
+      ->default_val(40.)
+      ->group("Radio");
+  std::size_t antennaRingRadialCount{13};
+  app.add_option("--antenna-ring-radial-count", antennaRingRadialCount,
+                 "Number of radial samples in the adaptive ring band")
+      ->check(CLI::Range(1, 10000))
+      ->default_val(13)
+      ->group("Radio");
+  std::size_t antennaSparseRadialCount{4};
+  app.add_option("--antenna-sparse-radial-count", antennaSparseRadialCount,
+                 "Number of radial samples in each adaptive sparse zone")
+      ->check(CLI::Range(1, 10000))
+      ->default_val(4)
+      ->group("Radio");
+  double antennaRingAzimuthStepDeg{15.};
+  app.add_option("--antenna-ring-azimuth-step", antennaRingAzimuthStepDeg,
+                 "Azimuth spacing near the adaptive ring in degrees")
+      ->check(CLI::Range(0.001, 360.))
+      ->default_val(15.)
+      ->group("Radio");
+  double antennaSparseAzimuthStepDeg{45.};
+  app.add_option("--antenna-sparse-azimuth-step", antennaSparseAzimuthStepDeg,
+                 "Azimuth spacing in adaptive sparse zones in degrees")
+      ->check(CLI::Range(0.001, 360.))
+      ->default_val(45.)
+      ->group("Radio");
+  double antennaOneArmLengthM{300.};
+  app.add_option("--antenna-one-arm-length", antennaOneArmLengthM,
+                 "Length of the generated one-arm layout in m")
+      ->check(CLI::Range(0., 1.e6))
+      ->default_val(300.)
+      ->group("Radio");
+  std::size_t antennaOneArmCount{150};
+  app.add_option("--antenna-one-arm-count", antennaOneArmCount,
+                 "Number of positions in the generated one-arm layout")
+      ->check(CLI::Range(1, 100000))
+      ->default_val(150)
+      ->group("Radio");
   app.add_option("--antenna-file", "Path to antenna positions in NWU coordinates (m)")
       ->default_val("")
       ->group("Radio");
   // parse the command line options into the variables
   CLI11_PARSE(app, argc, argv);
+  auto const radioInterpolation = radioInterpolationName == "linear"
+                                      ? radio::RefractivityInterpolation::Linear
+                                      : radio::RefractivityInterpolation::Nearest;
+  auto const radioPropagation = radioPropagationName == "numerical"
+                                    ? radio::PropagationMode::Numerical
+                                    : radio::PropagationMode::Flat;
+  if (radioPropagation == radio::PropagationMode::Numerical &&
+      app["--radio-backend"]->as<std::string>() == "kokkos") {
+    CORSIKA_LOG_ERROR(
+        "--radio-propagator numerical is available on the native C8 radio path; "
+        "Kokkos currently supports the flat table with selectable interpolation.");
+    return EXIT_FAILURE;
+  }
+  auto const atmosphereId = atmosphereChoices.at(atmosphereName);
   if (!backend.prepare(executionMode.devices(), argv[0])) return EXIT_FAILURE;
 
   if (app.count("--verbosity")) {
@@ -409,9 +529,9 @@ int main(int argc, char** argv) try {
   Point const surface_{rootCS, 0_m, 0_m, constants::EarthRadius::Mean};
 
   // Keep the reference CPU and CUDA backends on the same 21CMA field.
-  double constexpr cma21_latitude_deg = 42.5527;
-  double constexpr cma21_longitude_deg = 86.4153816422;
-  double constexpr cma21_altitude_m = 2680.444195;
+  double const cma21_latitude_deg = 42.5527;
+  double const cma21_longitude_deg = 86.4153816422;
+  double const cma21_altitude_m = 2680.444195;
   MagneticFieldVector cma21_field{rootCS, 50_uT, 0_T, 0_T};
   if (geomagnetic_model != "constant") {
     auto const geomagnetic_path = corsika_data("GeoMag/" + geomagnetic_model + ".COF");
@@ -425,11 +545,30 @@ int main(int argc, char** argv) try {
                                 cma21_latitude_deg, cma21_longitude_deg);
   }
 
-  // build an atmosphere with Keilhauer's parametrization of the
-  // US standard atmosphere into `env`
-  create_5layer_atmosphere<EnvironmentInterface, MyExtraEnv>(
-      env, AtmosphereId::USStdBK, center, 1.000327, surface_, Medium::AirDry1Atm,
-      cma21_field);
+  // Both native transport and Kokkos export consume this same environment.
+  // Read the selected atmosphere's sea-level density once, before creating any layer.
+  auto const seaLevelDensity = get_atmosphere_sea_level_density(atmosphereId);
+  std::shared_ptr<RefractiveIndexTable const> refractivityTable;
+  if (!refractivityFile.empty()) {
+    refractivityTable = std::make_shared<RefractiveIndexTable>(refractivityFile);
+    double const top =
+        atmosphereParameterList[static_cast<uint8_t>(atmosphereId)].back().altitude / 1_m;
+    if (refractivityTable->getMaximumHeightM() < top) {
+      CORSIKA_LOG_ERROR("Refractivity table must cover the atmosphere top");
+      return EXIT_FAILURE;
+    }
+    create_5layer_atmosphere<EnvironmentInterface, TabulatedExtraEnv>(
+        env, atmosphereId, center, refractivityTable, center,
+        constants::EarthRadius::Mean, Medium::AirDry1Atm, cma21_field);
+    CORSIKA_LOG_INFO("Atmosphere: {}; independent refractivity table: {}", atmosphereName,
+                     refractivityFile);
+  } else {
+    create_5layer_atmosphere<EnvironmentInterface, MyExtraEnv>(
+        env, atmosphereId, center, seaLevelIndex, seaLevelDensity, Medium::AirDry1Atm,
+        cma21_field);
+    CORSIKA_LOG_INFO("Atmosphere: {}; sea-level GD reference n = {:.17g}", atmosphereName,
+                     seaLevelIndex);
+  }
 
   /* === END: SETUP ENVIRONMENT AND ROOT COORDINATE SYSTEM === */
 
@@ -671,8 +810,53 @@ int main(int argc, char** argv) try {
   int ring_number{app["--ring"]->as<int>()};
   auto const radius_{ring_number * 25_m};
   const int rr_ = static_cast<int>(radius_ / 1_m);
-  auto const antenna_positions =
-      read_antenna_positions(app["--antenna-file"]->as<std::string>());
+  std::string const antennaFile = app["--antenna-file"]->as<std::string>();
+  auto antenna_positions = read_antenna_positions(antennaFile);
+  bool const antennaFileProvided = !antennaFile.empty();
+  bool generatedAntennaLayout = false;
+  bool const useLegacyRing =
+      !antennaFileProvided && ring_number != 0 && app.count("--antenna-pattern") == 0;
+  auto const antennaPattern = kokkos::radio::parseAntennaPattern(antennaPatternOption);
+  if (!antennaFileProvided && !useLegacyRing &&
+      antennaPattern != kokkos::radio::AntennaPattern::None) {
+    kokkos::radio::AntennaLayoutConfig layoutConfig;
+    layoutConfig.pattern_ = antennaPattern;
+    layoutConfig.zenithRad_ = thetaRad;
+    layoutConfig.azimuthRad_ = phiRad;
+    layoutConfig.magneticField_ = {cma21_field.getX(rootCS) / 1_T,
+                                   cma21_field.getY(rootCS) / 1_T,
+                                   cma21_field.getZ(rootCS) / 1_T};
+    layoutConfig.groundHeightM_ =
+        (observationHeight - constants::EarthRadius::Mean) / 1_m;
+    layoutConfig.maxRadiusM_ = antennaMaxRadiusM;
+    layoutConfig.ringHalfWidthM_ = antennaRingHalfWidthM;
+    layoutConfig.ringRadialCount_ = antennaRingRadialCount;
+    layoutConfig.innerRadialCount_ = antennaSparseRadialCount;
+    layoutConfig.outerRadialCount_ = antennaSparseRadialCount;
+    layoutConfig.ringAzimuthStepDeg_ = antennaRingAzimuthStepDeg;
+    layoutConfig.sparseAzimuthStepDeg_ = antennaSparseAzimuthStepDeg;
+    layoutConfig.oneArmLengthM_ = antennaOneArmLengthM;
+    layoutConfig.oneArmCount_ = antennaOneArmCount;
+    try {
+      auto const generated = kokkos::radio::makeAntennaLayout(layoutConfig);
+      antenna_positions.reserve(generated.size());
+      for (auto const& position : generated) {
+        antenna_positions.emplace_back(position.northM_, position.westM_, position.upM_);
+      }
+      generatedAntennaLayout = true;
+    } catch (std::exception const& error) {
+      CORSIKA_LOG_ERROR("Cannot construct antenna layout '{}': {}", antennaPatternOption,
+                        error.what());
+      return EXIT_FAILURE;
+    }
+    CORSIKA_LOG_INFO("Generated '{}' antenna layout with {} positions (max radius {} m)",
+                     kokkos::radio::antennaPatternName(antennaPattern),
+                     antenna_positions.size(), antennaMaxRadiusM);
+    if (antennaPattern == kokkos::radio::AntennaPattern::Adaptive) {
+      CORSIKA_LOG_INFO("Empirical Cherenkov radius: {} m",
+                       kokkos::radio::cherenkovRadius(thetaRad));
+    }
+  }
 
   // Radio observers and relevant information
   // the observer time variables
@@ -695,7 +879,10 @@ int main(int argc, char** argv) try {
   if (!antenna_positions.empty()) {
     for (std::size_t index = 0; index < antenna_positions.size(); ++index) {
       auto const [north_m, west_m, up_m] = antenna_positions[index];
-      auto const point{Point(rootCS, centerX_ + north_m * 1_m, centerY_ + west_m * 1_m,
+      auto const antennaOriginX = generatedAntennaLayout ? showerCoreX_ : centerX_;
+      auto const antennaOriginY = generatedAntennaLayout ? showerCoreY_ : centerY_;
+      auto const point{Point(rootCS, antennaOriginX + north_m * 1_m,
+                             antennaOriginY + west_m * 1_m,
                              constants::EarthRadius::Mean + up_m * 1_m)};
       auto const trigger_time = (triggerpoint_ - point).getNorm() / constants::c -
                                 backend.radioPretriggerNs() * 1_ns;
@@ -710,7 +897,7 @@ int main(int argc, char** argv) try {
           sampleRate_, trigger_time, VectorPotentialWindowMode::RoundedBins);
       detectorZHS.addObserver(zhs_observer);
     }
-  } else if (ring_number != 0) {
+  } else if (useLegacyRing) {
     // setup CoREAS observers - use the for loop for star shape pattern
     for (auto phi_1 = 0; phi_1 <= 315; phi_1 += 45) {
       auto phiRad_1 = phi_1 / 180. * M_PI;
@@ -743,8 +930,16 @@ int main(int argc, char** argv) try {
     }
   }
   LengthType const step = 1_m;
-  auto TP =
-      make_tabulated_flat_atmosphere_radio_propagator(env, injectionPos, surface_, step);
+  // The native propagator adds a 1 km lower guard interval. A sea-level table
+  // therefore uses a 1 km reference, so its first sampled altitude is exactly 0.
+  // Numerical propagation has no flat table and can use the physical surface.
+  Point const radioLowerLimit =
+      refractivityTable && radioPropagation == radio::PropagationMode::Flat
+          ? Point(rootCS, 0_m, 0_m, constants::EarthRadius::Mean + 1_km)
+          : surface_;
+  using RadioPropagatorType = ConfigurableRadioPropagator<EnvType>;
+  RadioPropagatorType TP(env, injectionPos, radioLowerLimit, step, radioPropagation,
+                         radioInterpolation, radioNumericalStepM * 1_m);
 
   // initiate CoREAS
   RadioProcess<decltype(detectorCoREAS), CoREAS<decltype(detectorCoREAS), decltype(TP)>,
@@ -768,11 +963,18 @@ int main(int argc, char** argv) try {
   output.add("interactions", inter_writer);
 
   auto geometry =
-      backend.geometry(env, rootCS, injectionPos, surface_, step, showerAxis, dX);
+      backend.geometry(env, rootCS, injectionPos, radioLowerLimit, step, showerAxis, dX);
   auto defaults = air::make_cascade_defaults(
       app, seed, eMax, beamCode, cut, prod_threshold, heHadronModelThreshold, multithin);
+  defaults.atmosphereId_ = atmosphereId;
+  defaults.radioRefractivityInterpolation_ = radioInterpolation;
   auto execution = backend.execution(geometry, defaults, emCascade, emContinuousProposal,
                                      coreas, zhs, heCounted, leIntCounted, output);
+
+  air::AtmosphereConfigWriter atmosphereWriter(
+      atmosphereName, atmosphereId, seaLevelIndex, seaLevelDensity,
+      bool(app.count("--sea-level-refractive-index")), refractivityTable);
+  output.add("atmosphere", atmosphereWriter);
 
   // trigger the output manager to open the library for writing
   output.startOfLibrary();

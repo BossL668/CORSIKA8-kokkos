@@ -38,7 +38,9 @@ namespace corsika::kokkos {
    * \param model Record with a uniform, Gladstone-Dale or unavailable index.
    * Gladstone-Dale additionally requires a valid density record as for density().
    * \param positionM Position in metres in the model's common coordinate system.
-   * \return Dimensionless refractive index; quiet NaN when unavailable.
+   * \param indices Optional snapshot-owned metre-grid indices for a tabulated model.
+   * \param indexCount Length of indices; missing or out-of-range table queries return
+   * NaN. \return Dimensionless refractive index; quiet NaN when unavailable.
    *
    * Uniform index does not evaluate density. Gladstone-Dale retains the separate
    * reference refractivity and inverse-density factors and their production
@@ -47,7 +49,9 @@ namespace corsika::kokkos {
    * EnvironmentModel::magneticFieldT_ and needs no pointwise evaluator.
    */
   CORSIKA_HOST_DEVICE inline double refractive_index(EnvironmentModel const& model,
-                                                     double const (&positionM)[3]);
+                                                     double const (&positionM)[3],
+                                                     double const* indices = nullptr,
+                                                     std::uint32_t indexCount = 0);
 
 } // namespace corsika::kokkos
 

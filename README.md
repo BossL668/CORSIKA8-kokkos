@@ -8,7 +8,16 @@ library interfaces for execution, particle scheduling, environment conversion
 and output. This is an independent
 research repository, not an official CORSIKA release.
 
-## Latest changes (2026-11-12)
+## Latest changes (2026-11-25)
+
+- Normalize layered Gladstone–Dale refractivity with the complete atmosphere's
+  sea-level density. Pass the immutable reference density to every layer at
+  construction, including USStdBK.
+- Read independent refractivity with `--refractivity-file` on native, OpenMP and
+  CUDA paths. The file specifies refractivity directly and bypasses the GD model.
+  See [refractivity configuration](documentation/atmosphere_refractivity.rst).
+
+## Changes (2026-11-12)
 
 - Keep air-shower configuration and the event loop in `main`. Select direct or
   coordinated execution before model initialization, while retaining
