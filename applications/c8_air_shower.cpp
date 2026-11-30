@@ -419,8 +419,10 @@ int main(int argc, char** argv) try {
       ->group("Radio");
   std::string antennaPatternOption{"starship"};
   app.add_option("--antenna-pattern", antennaPatternOption,
-                 "Generated antenna layout: starship, dense, adaptive, one-arm, or none")
-      ->check(CLI::IsMember({"starship", "dense", "adaptive", "one-arm", "none"}))
+                 "Generated antenna layout: starship, dense, adaptive, one-arm, "
+                 "21cma-test161, or none")
+      ->check(CLI::IsMember(
+          {"starship", "dense", "adaptive", "one-arm", "21cma-test161", "none"}))
       ->default_val("starship")
       ->group("Radio");
   double antennaMaxRadiusM{500.};
@@ -825,6 +827,12 @@ int main(int argc, char** argv) try {
     layoutConfig.pattern_ = antennaPattern;
     layoutConfig.zenithRad_ = thetaRad;
     layoutConfig.azimuthRad_ = phiRad;
+    layoutConfig.primaryEnergyGeV_ = eMin / 1_GeV;
+    if (antennaPattern == kokkos::radio::AntennaPattern::Cma21Test161 &&
+        (eMin != eMax || beamCode != Code::Proton)) {
+      CORSIKA_LOG_ERROR("The 21CMA test layout requires a fixed proton primary energy");
+      return EXIT_FAILURE;
+    }
     layoutConfig.magneticField_ = {cma21_field.getX(rootCS) / 1_T,
                                    cma21_field.getY(rootCS) / 1_T,
                                    cma21_field.getZ(rootCS) / 1_T};
@@ -851,9 +859,13 @@ int main(int argc, char** argv) try {
                         error.what());
       return EXIT_FAILURE;
     }
-    CORSIKA_LOG_INFO("Generated '{}' antenna layout with {} positions (max radius {} m)",
+    CORSIKA_LOG_INFO("Generated '{}' antenna layout with {} positions",
                      kokkos::radio::antennaPatternName(antennaPattern),
-                     antenna_positions.size(), antennaMaxRadiusM);
+                     antenna_positions.size());
+    if (antennaPattern == kokkos::radio::AntennaPattern::Cma21Test161) {
+      CORSIKA_LOG_INFO("21CMA test-layout geometrical ring estimate: {} m",
+                       kokkos::radio::cherenkovRadius21Cma(thetaRad, eMin / 1_GeV));
+    }
     if (antennaPattern == kokkos::radio::AntennaPattern::Adaptive) {
       CORSIKA_LOG_INFO("Empirical Cherenkov radius: {} m",
                        kokkos::radio::cherenkovRadius(thetaRad));

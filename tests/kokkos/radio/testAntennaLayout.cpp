@@ -11,6 +11,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <limits>
+#include <set>
 #include <stdexcept>
 
 namespace {
@@ -19,6 +21,7 @@ namespace {
   using corsika::kokkos::radio::antennaPatternName;
   using corsika::kokkos::radio::AntennaPosition;
   using corsika::kokkos::radio::cherenkovRadius;
+  using corsika::kokkos::radio::cherenkovRadius21Cma;
   using corsika::kokkos::radio::makeAntennaLayout;
   using corsika::kokkos::radio::parseAntennaPattern;
 
@@ -81,4 +84,99 @@ TEST_CASE("Antenna layout rejects a degenerate magnetic basis",
   auto config = makeConfig(AntennaPattern::Starship);
   config.magneticField_ = {0., 0., 0.};
   REQUIRE_THROWS_AS(makeAntennaLayout(config), std::invalid_argument);
+}
+
+TEST_CASE("21CMA test layout has one core and twenty distinct radii on eight arms",
+          "[kokkos][radio][antenna]") {
+  REQUIRE(parseAntennaPattern("21cma-test161") == AntennaPattern::Cma21Test161);
+  REQUIRE(antennaPatternName(AntennaPattern::Cma21Test161) == "21cma-test161");
+  for (double const energy : {1.e7, 1.e8, 1.e9}) {
+    for (double const theta :
+         {15., 41.079914699013, 57.203166312550, 66.406792014674, 75.}) {
+      for (double const phi : {0., 90., 180.}) {
+        auto config = makeConfig(AntennaPattern::Cma21Test161);
+        config.primaryEnergyGeV_ = energy;
+        config.zenithRad_ = theta * std::acos(-1.) / 180.;
+        config.azimuthRad_ = phi * std::acos(-1.) / 180.;
+        auto const positions = makeAntennaLayout(config);
+        REQUIRE(positions.size() == 161);
+        REQUIRE(positions.front().northM_ == 0.);
+        REQUIRE(positions.front().westM_ == 0.);
+        std::set<std::pair<double, double>> unique;
+        double previousRadius = 0.;
+        for (std::size_t i = 0; i < positions.size(); ++i) {
+          auto const& point = positions[i];
+          REQUIRE(point.upM_ == config.groundHeightM_);
+          unique.emplace(point.northM_, point.westM_);
+          // Orthogonal projection back to the shower plane recovers r even
+          // though the tilted ground footprint is elliptical.
+          double const along = std::sin(config.zenithRad_) *
+                               (point.northM_ * std::cos(config.azimuthRad_) +
+                                point.westM_ * std::sin(config.azimuthRad_));
+          double const radius = std::sqrt(point.northM_ * point.northM_ +
+                                          point.westM_ * point.westM_ - along * along);
+          if (i > 0 && (i - 1) % 8 == 0) {
+            REQUIRE(radius > previousRadius);
+            previousRadius = radius;
+          } else if (i > 0) {
+            REQUIRE(radius == Catch::Approx(previousRadius).margin(1.e-9));
+          }
+        }
+        REQUIRE(unique.size() == 161);
+        // Generic arm/radius options must not change this fixed site layout.
+        config.maxRadiusM_ = 1.;
+        config.sparseAzimuthStepDeg_ = 10.;
+        auto const fixed = makeAntennaLayout(config);
+        for (std::size_t i = 0; i < fixed.size(); ++i) {
+          REQUIRE(fixed[i].northM_ == positions[i].northM_);
+          REQUIRE(fixed[i].westM_ == positions[i].westM_);
+        }
+      }
+    }
+  }
+}
+
+TEST_CASE("21CMA layout merges an overly dense inner region",
+          "[kokkos][radio][antenna]") {
+  auto config = makeConfig(AntennaPattern::Cma21Test161);
+  config.primaryEnergyGeV_ = 1.e8;
+  for (double const theta : {15., 41., 57., 66., 75.}) {
+    config.zenithRad_ = theta * std::acos(-1.) / 180.;
+    double const radius = cherenkovRadius21Cma(config.zenithRad_, 1.e8);
+    auto const positions = makeAntennaLayout(config);
+    std::array<double, 20> radii{};
+    for (std::size_t i = 0; i < radii.size(); ++i) {
+      auto const& point = positions[1 + 8 * i];
+      double const along =
+          std::sin(config.zenithRad_) * (point.northM_ * std::cos(config.azimuthRad_) +
+                                         point.westM_ * std::sin(config.azimuthRad_));
+      radii[i] = std::sqrt(point.northM_ * point.northM_ + point.westM_ * point.westM_ -
+                           along * along);
+    }
+    REQUIRE(radii[15] == Catch::Approx(radius + 40.));
+    if (radius < 120.) {
+      for (std::size_t i = 1; i < 16; ++i) {
+        REQUIRE(radii[i] - radii[i - 1] == Catch::Approx(radii[0]));
+      }
+    } else {
+      REQUIRE(radii[0] >= radii[6] - radii[5] - 1.e-9);
+      REQUIRE(radii[6] - radii[5] == Catch::Approx(10.));
+    }
+    double const firstGap = radii[16] - radii[15];
+    for (std::size_t i = 17; i < 20; ++i) {
+      REQUIRE(radii[i] - radii[i - 1] == Catch::Approx((i - 15) * firstGap));
+    }
+  }
+}
+
+TEST_CASE("21CMA radius has an energy trend and rejects unsupported inputs",
+          "[kokkos][radio][antenna]") {
+  double const theta = std::acos(-1.) / 3.;
+  REQUIRE(cherenkovRadius21Cma(theta, 1.e7) > cherenkovRadius21Cma(theta, 1.e8));
+  REQUIRE(cherenkovRadius21Cma(theta, 1.e8) > cherenkovRadius21Cma(theta, 1.e9));
+  REQUIRE_THROWS_AS(cherenkovRadius21Cma(0., 1.e8), std::invalid_argument);
+  REQUIRE_THROWS_AS(cherenkovRadius21Cma(theta, 0.), std::invalid_argument);
+  REQUIRE_THROWS_AS(cherenkovRadius21Cma(theta, 1.e10), std::invalid_argument);
+  REQUIRE_THROWS_AS(cherenkovRadius21Cma(theta, std::numeric_limits<double>::quiet_NaN()),
+                    std::invalid_argument);
 }

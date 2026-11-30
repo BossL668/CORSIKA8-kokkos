@@ -161,6 +161,7 @@ namespace corsika::kokkos::radio {
     if (name == "dense") return AntennaPattern::Dense;
     if (name == "adaptive" || name == "cherenkov") return AntennaPattern::Adaptive;
     if (name == "one-arm" || name == "one_arm") return AntennaPattern::OneArm;
+    if (name == "21cma-test161") return AntennaPattern::Cma21Test161;
     if (name == "none") return AntennaPattern::None;
     throw std::invalid_argument("unknown antenna pattern: " + std::string(name));
   }
@@ -175,6 +176,8 @@ namespace corsika::kokkos::radio {
         return "adaptive";
       case AntennaPattern::OneArm:
         return "one-arm";
+      case AntennaPattern::Cma21Test161:
+        return "21cma-test161";
       case AntennaPattern::None:
         return "none";
     }
@@ -185,8 +188,49 @@ namespace corsika::kokkos::radio {
     return 0.100120823 * std::exp(6.23688357 * zenithRad) + 110.037370;
   }
 
+  double cherenkovRadius21Cma(double const zenithRad, double const primaryEnergyGeV) {
+    if (!std::isfinite(zenithRad) || zenithRad < 15. * pi / 180. - 1.e-12 ||
+        zenithRad > 75. * pi / 180. + 1.e-12 || !std::isfinite(primaryEnergyGeV) ||
+        primaryEnergyGeV < 1.e7 || primaryEnergyGeV > 1.e9) {
+      throw std::invalid_argument(
+          "21cma-test161 requires zenith in [15, 75] degrees and primary energy "
+          "in [1e7, 1e9] GeV");
+    }
+    // Frozen layout guide, 2026-11-30: resolved Xmax geometry, equal weight per
+    // energy/zenith bin. Clipping is a sampling convention near the ground.
+    return std::max(0., 3.685845307461181 * std::exp(3.599177991784224 * zenithRad) +
+                            14.342220480853626 -
+                            19.89970517132409 * std::log10(primaryEnergyGeV / 1.e8));
+  }
+
   std::vector<AntennaPosition> makeAntennaLayout(AntennaLayoutConfig const& config) {
     if (config.pattern_ == AntennaPattern::None) return {};
+    if (config.pattern_ == AntennaPattern::Cma21Test161) {
+      double const radius =
+          cherenkovRadius21Cma(config.zenithRad_, config.primaryEnergyGeV_);
+      double const lower = std::max(5.5, radius - 60.);
+      double const upper = radius + 40.;
+      double const denseStep = (upper - lower) / 10.;
+      std::vector<double> radii;
+      radii.reserve(20);
+      if (lower / 6. < denseStep) {
+        // Merge a narrow inner region with the dense region. The shared core
+        // is the implicit zero endpoint, never another sample on each arm.
+        radii = linearSpacing(upper / 16., upper, 16);
+      } else {
+        radii = linearSpacing(lower / 6., 5. * lower / 6., 5);
+        auto const dense = linearSpacing(lower, upper, 11);
+        radii.insert(radii.end(), dense.begin(), dense.end());
+      }
+      double const outerWidth = std::max({60., upper - lower, 0.5 * radius});
+      for (double const fraction : {0.1, 0.3, 0.6, 1.}) {
+        radii.push_back(upper + fraction * outerWidth);
+      }
+      auto const projection = makeProjection(config);
+      std::vector<AntennaPosition> result{{0., 0., config.groundHeightM_}};
+      appendRadialSet(result, projection, radii, azimuths(45.), config.groundHeightM_);
+      return result;
+    }
     if (!(config.maxRadiusM_ > 0.) || !std::isfinite(config.maxRadiusM_)) {
       throw std::invalid_argument(
           "antenna layout maximum radius must be finite and positive");
@@ -262,6 +306,7 @@ namespace corsika::kokkos::radio {
         break;
       }
       case AntennaPattern::None:
+      case AntennaPattern::Cma21Test161: // Handled before the generic layout controls.
         break;
     }
     return result;
