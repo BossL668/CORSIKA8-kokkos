@@ -1,0 +1,492 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Install and configure FLUKA &mdash; CORSIKA 8 Kokkos — Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/guide.css?v=d7e4d8cd" />
+
+
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=dd985633"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run a first shower" href="first-shower.html" />
+    <link rel="prev" title="Installation" href="installation.html" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #172e46" >
+
+
+
+          <a href="../index.html" class="icon icon-home">
+            CORSIKA 8 with Kokkos
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting oriented</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using the application</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Install and configure FLUKA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="first-shower.html">Run a first shower</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html">Configure a simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel-execution.html">Parallel execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="outputs.html">Outputs and run checks</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Architecture and data</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../application.html">Application integration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../application/setup.html">Execution selection and setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../application/data-contracts.html">Application data and lifetime contracts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../application/event-execution.html">Event execution and results</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution and scheduling</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../execution/hybrid-loop.html">Hybrid event execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../execution/batches.html">Batch execution and CPU return paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../execution/coordinator.html">Process coordination and worker lifecycle</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../particles.html">Particle data and state</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../particles/representation.html">Particle representation and numerical conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../particles/conversion.html">Host and backend conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../particles/storage.html">Device storage and state updates</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../environment.html">Environment and geometry</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../environment/export.html">Scene construction and snapshot export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../environment/queries.html">Environment queries and boundary selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../environment/extension.html">Supported models and extension requirements</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../physics-data.html">Physics models and table preparation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../physics-data/preparation.html">Model selection, preparation and reuse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../physics-data/storage.html">Table representation and device storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../physics-data/contracts.html">Query contracts and model extensions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../transport.html">Transport and interaction kernels</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../transport/selection.html">Candidate sampling and vertex selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../transport/lepton-step.html">Charged-lepton propagation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../transport/interactions.html">Photon transport and interaction completion</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../radio.html">Radio calculation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../radio/inputs.html">Track collection and observer preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../radio/accumulation.html">Parallel projection and waveform accumulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../radio/propagation.html">Propagation models and medium-specific interfaces</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development and maintenance</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../developer-guide.html">Developer guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Code development and extension</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/workflow.html">Code organization and modification guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/extensions.html">Extending environments and physics capabilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/shared-algorithms.html">Sharing numerical algorithms with native C8</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../backends.html">CPU and GPU backend development</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../backends/build.html">Configuring development builds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../backends/runtime.html">Runtime and session lifecycle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../backends/device-code.html">Writing and tuning portable kernels</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../validation.html">Testing and benchmarking</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../validation/tests.html">Running and extending the tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/numerics.html">Comparing numerical and shower results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/performance.html">Measuring performance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../decisions.html">C8 integration and long-term maintenance</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/compatibility.html">Maintaining compatibility with C8 and dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../decisions/interfaces.html">Evolving application and data interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../decisions/execution-models.html">Maintaining execution and reproducibility</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/application.html">Application interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/execution.html">Runtime and execution interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/particles.html">Particle records and conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/environment.html">Environment preparation and queries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/physics.html">Physics tables and transport stages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/radio.html">Radio inputs, accumulation and propagation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #172e46" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">CORSIKA 8 with Kokkos</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">User guide</a></li>
+      <li class="breadcrumb-item active">Install and configure FLUKA</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/usage/fluka.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+
+  <section id="install-and-configure-fluka">
+<h1>Install and configure FLUKA<a class="headerlink" href="#install-and-configure-fluka" title="Link to this heading"></a></h1>
+<p>FLUKA provides the air-shower application’s low-energy hadronic interactions
+when FLUKA support is enabled. It is a CPU library and is needed for the default
+OpenMP, CUDA and HIP builds alike. It is separate from the electromagnetic
+backend and the GPU driver.</p>
+<p>Follow this page after installing the host compilers in <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>.
+The procedure follows the <a class="reference external" href="https://gitlab.iap.kit.edu/AirShowerPhysics/corsika/-/blob/main/README.md#enabling-fluka-support">official CORSIKA 8 instructions</a> and the
+<a class="reference external" href="https://www.fluka.eu/Fluka/www/html/content/manuals/online/3.2.1.html">FLUKA installation manual</a>. FLUKA is separately licensed: register and
+download it from its publisher; the CORSIKA build helper does not download it.</p>
+<section id="select-the-distribution-and-version">
+<h2>1. Select the distribution and version<a class="headerlink" href="#select-the-distribution-and-version" title="Link to this heading"></a></h2>
+<p>Use the <strong>FLUKA collaboration distribution from fluka.eu</strong>. The current C8
+interface requires <code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> with the archive member <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code>.
+The separately distributed CERN FLUKA package is not a drop-in replacement
+for this interface; renaming its library does not make it compatible.</p>
+<p>As checked on <strong>1 December 2026</strong>, the <a class="reference external" href="https://www.fluka.eu/Fluka/www/htmls/fluka.php?id=secured_intro">FLUKA download portal</a> advertises
+<strong>FLUKA 2025.1.4</strong>, released on 9 June 2026. For a new installation, select that
+release and the matching data package, then perform the checks below. The
+official C8 installation instructions do not prescribe a specific FLUKA
+release. Older release numbers in FLUKA’s installation examples are examples
+of filenames, not a C8 version requirement.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Availability and project validation are different. The existing local
+installation checked for this guide reports <code class="docutils literal notranslate"><span class="pre">2025.0.0</span></code> through C8’s
+library-version probe; a fresh installation of the advertised 2025.1.4
+package has not been validated here. For reproduction of an existing
+study, use its recorded binary and data packages. Retain their exact
+filenames and checksums: an embedded version string alone need not
+distinguish every download respin.</p>
+</div>
+<p>Check the target machine and the Fortran compiler <strong>before downloading</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uname<span class="w"> </span>-m
+/usr/bin/gfortran<span class="w"> </span>--version
+ldd<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>These instructions assume <code class="docutils literal notranslate"><span class="pre">x86_64</span></code> Linux. WSL2 also uses the Linux package.
+On a cluster, load the site’s compiler module first and substitute its
+GFortran executable for <code class="docutils literal notranslate"><span class="pre">/usr/bin/gfortran</span></code> throughout this page. Choose the
+64-bit GFortran binary package whose stated compiler and glibc requirements
+match that machine. Do not select a 32-bit g77 or macOS package. If no offered
+package matches the host, consult the FLUKA distribution documentation or the
+site administrator before building C8.</p>
+</section>
+<section id="register-and-download-both-archives">
+<h2>2. Register and download both archives<a class="headerlink" href="#register-and-download-both-archives" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Open the <a class="reference external" href="https://www.fluka.eu/Fluka/www/htmls/fluka.php?id=secured_intro">FLUKA download portal</a> and register as an educational/research
+user if you do not already have a FLUKA user ID (FUID).</p></li>
+<li><p>Complete the publisher’s registration and sign in to <strong>Download FLUKA
+binary packages</strong>.</p></li>
+<li><p>Download the compatible <strong>Linux x86-64 GFortran binary archive</strong> and the
+<strong>data archive for that release</strong>. Both are required. Full FLUKA source
+access and the Flair graphical interface are not needed to build C8.</p></li>
+<li><p>Save both archives in, for example, <code class="docutils literal notranslate"><span class="pre">$HOME/Downloads/fluka/</span></code>. If you
+download through a desktop browser for a cluster build, copy both archives
+to your own account on that cluster before proceeding.</p></li>
+</ol>
+<p>The binary filename identifies the compiler/platform; the data filename
+contains <code class="docutils literal notranslate"><span class="pre">data</span></code>. Use the actual names from the download portal. A release
+respin may share a data archive with its base release, so follow the portal’s
+pairing rather than guessing filenames or download URLs.</p>
+</section>
+<section id="set-the-installation-directory-and-extract">
+<h2>3. Set the installation directory and extract<a class="headerlink" href="#set-the-installation-directory-and-extract" title="Link to this heading"></a></h2>
+<p>Keep FLUKA separate from the C8 source, build and simulation output. For this
+example the directory layout will be:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>~/Downloads/fluka/                 downloaded binary and data archives
+~/opt/fluka/2025.1.4/              FLUPRO: complete FLUKA installation
+~/corsika8-workspace/              C8 source, builds and installed backends
+~/corsika8-runs/                   simulation output
+</pre></div>
+</div>
+<p>Use a new, empty installation directory for a different release; do not
+extract over an older installation. For the system-GFortran setup, create a
+small environment file. If this file already exists, edit it instead of
+overwriting settings for an existing installation.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8"</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span><span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">export FLUPRO="$HOME/opt/fluka/2025.1.4"</span>
+<span class="s">export FLUFOR=gfortran</span>
+<span class="s">export GFORFLU=/usr/bin/gfortran</span>
+<span class="s">export FC="$GFORFLU"</span>
+<span class="s">EOF</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> is an absolute <strong>directory</strong> path. <code class="docutils literal notranslate"><span class="pre">FLUFOR</span></code> selects the compiler
+family; <code class="docutils literal notranslate"><span class="pre">GFORFLU</span></code> selects the executable used by FLUKA’s tools. <code class="docutils literal notranslate"><span class="pre">FC</span></code> makes
+the same Fortran compiler available to the C8 build. Keep the C/C++ compiler
+and Conan profile compatible with it as described in <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>.</p>
+<p>Enter the full paths to the two files at the prompts, starting with <code class="docutils literal notranslate"><span class="pre">/</span></code> and
+without surrounding quotes. Bash filename completion is available. Inspect
+the archive contents, then extract both into the same directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-e<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Binary archive (absolute path): "</span><span class="w"> </span>c8_fluka_binary
+<span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-e<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Data archive (absolute path): "</span><span class="w"> </span>c8_fluka_data
+tar<span class="w"> </span>-tf<span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_binary</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'1,12p'</span>
+tar<span class="w"> </span>-tf<span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_data</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'1,12p'</span>
+tar<span class="w"> </span>-xf<span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_binary</span><span class="s2">"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">"</span>
+tar<span class="w"> </span>-xf<span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_data</span><span class="s2">"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">"</span>
+sha256sum<span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_binary</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$c8_fluka_data</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/package-sha256.txt"</span>
+</pre></div>
+</div>
+<p>The checksum file records what you installed; when the publisher supplies
+checksums, also compare against those. The installation root must directly
+contain <code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code>, the supplied <code class="docutils literal notranslate"><span class="pre">makefile</span></code> (or <code class="docutils literal notranslate"><span class="pre">Makefile</span></code>),
+<code class="docutils literal notranslate"><span class="pre">flutil/</span></code> and the extracted runtime data. Common data files include
+<code class="docutils literal notranslate"><span class="pre">random.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">sigmapi.bin</span></code> and <code class="docutils literal notranslate"><span class="pre">elasct.bin</span></code>; retain the entire data
+package, including its subdirectories. If an archive adds an outer directory,
+adjust <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> in the environment file to the directory containing the
+library and put the data there too. Do not point it at the download directory
+or at <code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> itself.</p>
+</section>
+<section id="build-the-fluka-utilities-and-check-the-library">
+<h2>4. Build the FLUKA utilities and check the library<a class="headerlink" href="#build-the-fluka-utilities-and-check-the-library" title="Link to this heading"></a></h2>
+<p>Run the supplied makefile, as in the official C8 instructions:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>-j1<span class="o">)</span>
+</pre></div>
+</div>
+<p>This links the standalone <code class="docutils literal notranslate"><span class="pre">flukahp</span></code> executable and builds the supplied
+utilities. C8 itself links the FLUKA library; it does not start <code class="docutils literal notranslate"><span class="pre">flukahp</span></code>
+for every interaction. No system-wide installation or <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">make</span> <span class="pre">install</span></code>
+is required for this user-owned directory.</p>
+<p>Check the result before starting C8’s dependency build:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">test</span><span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FLUKA library found"</span>
+ar<span class="w"> </span>t<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-x<span class="w"> </span>ndmhep.o
+<span class="nb">test</span><span class="w"> </span>-x<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/flukahp"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FLUKA executable built"</span>
+ldd<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/flukahp"</span>
+</pre></div>
+</div>
+<p>The archive check must print <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code>. The library listing must contain
+no <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">found</span></code> entries. A successful <code class="docutils literal notranslate"><span class="pre">make</span></code> and these checks establish
+installation prerequisites, not statistical physics validation. Keep the
+original archive unchanged: C8’s build makes its own copy with the FLUKA
+random-number routines replaced by the C8 interface.</p>
+</section>
+<section id="configure-and-build-c8-with-fluka">
+<h2>5. Configure and build C8 with FLUKA<a class="headerlink" href="#configure-and-build-c8-with-fluka" title="Link to this heading"></a></h2>
+<p>Return to <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a> to prepare Conda or venv, clone the C8 source
+and configure Conan. After those steps, run from the source directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
+bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp<span class="w"> </span>--check<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DWITH_FLUKA<span class="o">=</span>ON<span class="w"> </span>-DC8_FLUKALIB<span class="o">=</span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span>
+<span class="nv">C8_BUILD_JOBS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DWITH_FLUKA<span class="o">=</span>ON<span class="w"> </span>-DC8_FLUKALIB<span class="o">=</span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span>
+</pre></div>
+</div>
+<p>Replace <code class="docutils literal notranslate"><span class="pre">openmp</span></code> with <code class="docutils literal notranslate"><span class="pre">cuda</span></code> or <code class="docutils literal notranslate"><span class="pre">hip</span></code> after preparing that backend’s
+toolchain. FLUKA remains enabled for all three. <code class="docutils literal notranslate"><span class="pre">--check</span></code> validates build
+prerequisites without fetching dependencies or compiling the application.
+The full build also checks that the library can be linked. Its CMake output
+should identify the selected library and say:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>libflukahp.a found at /absolute/path/libflukahp.a via C8_FLUKALIB
+FLUKA support is enabled.
+</pre></div>
+</div>
+<p>When discovery uses <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> instead, the first message says that the
+library was found via the <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> environment variable. The helper already
+defaults to <code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=ON</span></code>; the explicit options above make the chosen
+installation unambiguous.</p>
+<p>For a manual CMake workflow, pass those same two <code class="docutils literal notranslate"><span class="pre">-D</span></code> options to its normal
+configure command. <code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> is a <strong>file</strong> path, not a directory. A valid
+cached <code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> takes precedence over <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> in CMake; after moving
+or changing FLUKA, explicitly pass the new file path and rebuild. Check the
+resolved configuration, adapting the backend/workspace path if necessary:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(WITH_FLUKA|C8_FLUKALIB|C8_FLUKA_ENABLED):'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-workspace/build/openmp/CMakeCache.txt"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">WITH_FLUKA</span></code> should be on and <code class="docutils literal notranslate"><span class="pre">C8_FLUKA_ENABLED</span></code> should be <code class="docutils literal notranslate"><span class="pre">enabled</span></code>.
+<code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> identifies the library selected in the explicit-path build
+above. Supplying that path does <strong>not</strong> replace the runtime data directory.</p>
+</section>
+<section id="restore-the-environment-and-run-a-hadronic-check">
+<span id="fluka-hadronic-check"></span><h2>6. Restore the environment and run a hadronic check<a class="headerlink" href="#restore-the-environment-and-run-a-hadronic-check" title="Link to this heading"></a></h2>
+<p>In every new terminal, restore the build/runtime environment and source the
+FLUKA file. Include the same command in batch-job scripts; do not assume an
+interactive shell’s variables are inherited by a scheduler.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
+</pre></div>
+</div>
+<p>You can add that line once to <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code> for interactive Bash sessions.
+If using compiler modules, load them before sourcing the file. <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code>
+must remain set when running C8 and must point to the data for the linked
+FLUKA library. C8 explicitly rejects FLUKA initialization when it is unset.
+<code class="docutils literal notranslate"><span class="pre">CORSIKA_DATA</span></code> serves a different purpose: it points to C8’s installed
+model data, not to FLUKA’s data package.</p>
+<p>After installation, use a small proton shower to exercise the hadronic
+configuration. The ordinary first-shower photon example mainly checks the
+electromagnetic path. Here the native CPU path is intentional; it also works
+with a CUDA/HIP installation while testing the CPU FLUKA dependency.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">C8_INSTALL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-workspace/install/openmp"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">C8_BIN</span><span class="o">=</span><span class="s2">"</span><span class="nv">$C8_INSTALL</span><span class="s2">/bin/c8_air_shower"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CORSIKA_DATA</span><span class="o">=</span><span class="s2">"</span><span class="nv">$C8_INSTALL</span><span class="s2">/share/corsika/data"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-runs"</span>
+<span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-runs"</span>
+<span class="s2">"</span><span class="nv">$C8_BIN</span><span class="s2">"</span><span class="w"> </span>--pdg<span class="w"> </span><span class="m">2212</span><span class="w"> </span>--energy<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--nevent<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">18641</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--zenith<span class="w"> </span><span class="m">0</span><span class="w"> </span>--azimuth<span class="w"> </span><span class="m">0</span><span class="w"> </span>--emthin<span class="w"> </span><span class="m">0</span><span class="w"> </span>--ring<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--em-backend<span class="w"> </span>proposal<span class="w"> </span>--radio-backend<span class="w"> </span>cpu<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--filename<span class="w"> </span>first-fluka<span class="w"> </span>&gt;<span class="w"> </span>first-fluka.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+<span class="nv">c8_run_status</span><span class="o">=</span><span class="nv">$?</span>
+<span class="nb">printf</span><span class="w"> </span><span class="s1">'C8 exit status: %s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$c8_run_status</span><span class="s2">"</span>
+tail<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span>first-fluka.log
+cat<span class="w"> </span>first-fluka/summary.yaml
+</pre></div>
+</div>
+<p>Select the installation you actually built and use a new output name on
+each attempt. Require exit status zero and a completed one-event summary;
+the existence of an output directory alone is insufficient. Initial model
+and PROPOSAL-table preparation may take additional time. Then follow
+<a class="reference internal" href="first-shower.html"><span class="doc">Run a first shower</span></a> to test the chosen Kokkos execution path. This short run
+does not replace validation when changing a physical model or its version.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 33.0%" />
+<col style="width: 67.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom</p></th>
+<th class="head"><p>Check or correction</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Download requires a login</p></td>
+<td><p>Complete FLUKA registration and download both archives through the
+registered-user area. The C8 build helper cannot bypass that step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> is missing</p></td>
+<td><p>Check that you downloaded the binary package as well as the data.
+<code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> must name the directory directly containing the library.</p></td>
+</tr>
+<tr class="row-even"><td><p>Archive lacks <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code></p></td>
+<td><p>Verify the distribution and package. Use the FLUKA collaboration
+archive expected by this interface; do not rename an unrelated library.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GLIBC_*</span></code> / <code class="docutils literal notranslate"><span class="pre">GFORTRAN_*</span></code> version error, or <code class="docutils literal notranslate"><span class="pre">ldd</span></code> reports missing libraries</p></td>
+<td><p>Use a binary package compatible with the host and selected compiler,
+and restore its runtime environment. Do not fake compatibility by
+renaming shared libraries or making version-number symlinks.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span></code> cannot find its compiler or makefile</p></td>
+<td><p>Check <code class="docutils literal notranslate"><span class="pre">GFORFLU</span></code>, compiler modules and the extraction root. The supplied
+filename may be lowercase <code class="docutils literal notranslate"><span class="pre">makefile</span></code>. Inspect the first build error.</p></td>
+</tr>
+<tr class="row-odd"><td><p>CMake finds an older library</p></td>
+<td><p>Inspect <code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> in the backend’s CMake cache. Configure again
+with the intended absolute library path and rebuild.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FLUPRO</span> <span class="pre">not</span> <span class="pre">set;</span> <span class="pre">required</span> <span class="pre">to</span> <span class="pre">initialize</span> <span class="pre">FLUKA</span></code></p></td>
+<td><p>Source the environment file in the terminal or job script that actually
+starts C8, not only in the terminal used to compile it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>FLUKA cannot open a runtime data file</p></td>
+<td><p>Restore the matching complete data package under <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> and check
+permissions. C8’s installation step does not supply these licensed data.</p></td>
+</tr>
+<tr class="row-even"><td><p>FLUKA support is disabled</p></td>
+<td><p>Remove an unintended <code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=OFF</span></code> and configure/build with
+<code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=ON</span></code>. Choosing UrQMD instead changes the physics setup.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="source-references">
+<h2>Source references<a class="headerlink" href="#source-references" title="Link to this heading"></a></h2>
+<p>The external instructions and advertised release were checked on 1 December
+2026. For subsequent releases, recheck the download portal and its package
+requirements.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://gitlab.iap.kit.edu/AirShowerPhysics/corsika/-/blob/main/README.md#enabling-fluka-support">Official CORSIKA 8 instructions</a>: registration, compiler/glibc selection,
+binary and data archives, <code class="docutils literal notranslate"><span class="pre">make</span></code>, and enabling FLUKA in CMake.</p></li>
+<li><p><a class="reference external" href="https://www.fluka.eu/Fluka/www/htmls/fluka.php?id=secured_intro">FLUKA download portal</a>: registration, available release and binary platforms.</p></li>
+<li><p><a class="reference external" href="https://www.fluka.eu/Fluka/www/html/content/manuals/online/3.2.1.html">FLUKA installation manual</a>: archive layout and environment variables.</p></li>
+<li><p><a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/blob/20965705/modules/fluka/CMakeLists.txt">C8 FLUKA build configuration</a>:
+library discovery, enablement and linking.</p></li>
+<li><p><a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/blob/20965705/corsika/detail/modules/fluka/InteractionModel.inl">C8 FLUKA runtime initialization</a>:
+the runtime <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> requirement.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="first-shower.html" class="btn btn-neutral float-right" title="Run a first shower" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, CORSIKA 8 Kokkos contributors.</p>
+  </div>
+
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+</body>
+</html>

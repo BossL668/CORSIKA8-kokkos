@@ -12,8 +12,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/guide.css?v=d7e4d8cd" />
 
-  
-    <link rel="canonical" href="https://bossl668.github.io/CORSIKA8-kokkos/usage/first-shower.html" />
+
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=dd985633"></script>
@@ -24,17 +23,17 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Configure a simulation" href="configuration.html" />
-    <link rel="prev" title="Installation" href="installation.html" /> 
+    <link rel="prev" title="Install and configure FLUKA" href="fluka.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #172e46" >
 
-          
-          
+
+
           <a href="../index.html" class="icon icon-home">
             CORSIKA 8 with Kokkos
           </a>
@@ -54,6 +53,7 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fluka.html">Install and configure FLUKA</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Run a first shower</a></li>
 <li class="toctree-l2"><a class="reference internal" href="configuration.html">Configure a simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parallel-execution.html">Parallel execution</a></li>
@@ -172,7 +172,7 @@
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <section id="run-a-first-shower">
 <h1>Run a first shower<a class="headerlink" href="#run-a-first-shower" title="Link to this heading"></a></h1>
 <p>Start with a small event to check the executable, model data and output paths.
@@ -185,13 +185,18 @@ throughput, and a small radio signal is not a validation failure by itself.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">C8_INSTALL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-workspace/install/openmp"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">C8_BIN</span><span class="o">=</span><span class="s2">"</span><span class="nv">$C8_INSTALL</span><span class="s2">/bin/c8_air_shower"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">CORSIKA_DATA</span><span class="o">=</span><span class="s2">"</span><span class="nv">$C8_INSTALL</span><span class="s2">/share/corsika/data"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-runs"</span>
 <span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/corsika8-runs"</span>
 <span class="s2">"</span><span class="nv">$C8_BIN</span><span class="s2">"</span><span class="w"> </span>--help
 </pre></div>
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">install/cuda</span></code> or <code class="docutils literal notranslate"><span class="pre">install/hip</span></code> for a GPU executable. Retain the
-compatible runtime environment and <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> from installation. For HIP,
+compatible runtime environment. The environment file above is created in
+<a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a>; if using another installation, set <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> to its complete
+library/data directory instead. Omit that command only for a build explicitly
+configured without FLUKA. A separate <a class="reference internal" href="fluka.html#fluka-hadronic-check"><span class="std std-ref">FLUKA hadronic check</span></a> uses a proton shower to exercise the hadronic setup.
+For HIP,
 source the site’s ROCm/DTK environment and check the installed device helper:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="s2">"</span><span class="nv">$C8_INSTALL</span><span class="s2">/bin/c8_hip_devices"</span>
 </pre></div>
@@ -269,7 +274,7 @@ and <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kok
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="fluka.html" class="btn btn-neutral float-left" title="Install and configure FLUKA" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="configuration.html" class="btn btn-neutral float-right" title="Configure a simulation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -279,7 +284,7 @@ and <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kok
     <p>&#169; Copyright 2026, CORSIKA 8 Kokkos contributors.</p>
   </div>
 
-   
+
 
 </footer>
         </div>
@@ -290,7 +295,7 @@ and <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kok
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>

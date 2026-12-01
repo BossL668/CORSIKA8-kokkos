@@ -12,8 +12,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/guide.css?v=d7e4d8cd" />
 
-  
-    <link rel="canonical" href="https://bossl668.github.io/CORSIKA8-kokkos/usage/index.html" />
+
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=dd985633"></script>
@@ -24,17 +23,17 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Installation" href="installation.html" />
-    <link rel="prev" title="Overview" href="../overview.html" /> 
+    <link rel="prev" title="Overview" href="../overview.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #172e46" >
 
-          
-          
+
+
           <a href="../index.html" class="icon icon-home">
             CORSIKA 8 with Kokkos
           </a>
@@ -54,6 +53,7 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">User guide</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fluka.html">Install and configure FLUKA</a></li>
 <li class="toctree-l2"><a class="reference internal" href="first-shower.html">Run a first shower</a></li>
 <li class="toctree-l2"><a class="reference internal" href="configuration.html">Configure a simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parallel-execution.html">Parallel execution</a></li>
@@ -171,7 +171,7 @@
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <section id="user-guide">
 <h1>User guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h1>
 <p>This guide takes you from a Linux installation to a configured air shower and
@@ -179,15 +179,18 @@ its output. It then explains how to use CPU threads, a GPU or several GPUs
 without confusing execution settings with physics settings.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The commands and defaults were checked against the application and build
-scripts at <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397">d5297c43</a>
+<p>Unless stated otherwise, commands and defaults were checked against the
+application and build scripts at <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397">d5297c43</a>
 (12 November 2026). They describe <code class="docutils literal notranslate"><span class="pre">c8_air_shower</span></code>. For another revision,
 check its installed <code class="docutils literal notranslate"><span class="pre">--help</span></code> and matching source. These examples are a
-starting configuration, not a physics-validation or performance benchmark.</p>
+starting configuration, not a physics-validation or performance benchmark.
+The <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> installation instructions were updated on 1 December 2026
+against the publisher’s guidance and the current FLUKA interface.</p>
 </div>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fluka.html">Install and configure FLUKA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="first-shower.html">Run a first shower</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configure a simulation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="parallel-execution.html">Parallel execution</a></li>
@@ -214,7 +217,7 @@ reviewable when the code or computing platform changes.</p>
     <p>&#169; Copyright 2026, CORSIKA 8 Kokkos contributors.</p>
   </div>
 
-   
+
 
 </footer>
         </div>
@@ -225,7 +228,7 @@ reviewable when the code or computing platform changes.</p>
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>

@@ -12,8 +12,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/guide.css?v=d7e4d8cd" />
 
-  
-    <link rel="canonical" href="https://bossl668.github.io/CORSIKA8-kokkos/usage/installation.html" />
+
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=dd985633"></script>
@@ -23,18 +22,18 @@
     <link rel="author" title="About these documents" href="../about.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Run a first shower" href="first-shower.html" />
-    <link rel="prev" title="User guide" href="index.html" /> 
+    <link rel="next" title="Install and configure FLUKA" href="fluka.html" />
+    <link rel="prev" title="User guide" href="index.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #172e46" >
 
-          
-          
+
+
           <a href="../index.html" class="icon icon-home">
             CORSIKA 8 with Kokkos
           </a>
@@ -54,6 +53,7 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">User guide</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fluka.html">Install and configure FLUKA</a></li>
 <li class="toctree-l2"><a class="reference internal" href="first-shower.html">Run a first shower</a></li>
 <li class="toctree-l2"><a class="reference internal" href="configuration.html">Configure a simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parallel-execution.html">Parallel execution</a></li>
@@ -172,7 +172,7 @@
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
 <p>The build helper creates an independent installation for each backend. Choose
@@ -198,20 +198,23 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w
 </div>
 <p>On a cluster, use the site’s matching compiler modules. Keep these compilers
 consistent with the Conan profile, including when Conda supplies the build tools.</p>
-<p>FLUKA is enabled by default. It is a separately licensed prerequisite and is
-not downloaded by the helper. Prepare a complete compatible installation,
-including its runtime data, and set its location:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">FLUPRO</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/fluka"</span><span class="w">  </span><span class="c1"># replace with your installation</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">FLUFOR</span><span class="o">=</span>gfortran
-<span class="nb">export</span><span class="w"> </span><span class="nv">GFORFLU</span><span class="o">=</span><span class="s2">"</span><span class="nv">$FC</span><span class="s2">"</span>
+<p>FLUKA is enabled by default for OpenMP, CUDA and HIP. Before continuing, follow
+<a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a>: register at the publisher, choose a matching Linux/GFortran binary
+and data package, extract both into one installation directory, and run the
+supplied makefile. The helper does not download this separately licensed
+dependency. The guide explains release selection, compiler/glibc compatibility,
+directory layout and how to diagnose missing libraries or data.</p>
+<p>After completing that guide, restore and check the installation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
 <span class="nb">test</span><span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span>
 ar<span class="w"> </span>t<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-x<span class="w"> </span>ndmhep.o
 </pre></div>
 </div>
-<p>The C8 interface expects <code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> containing <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code>. A package with
-a different interface is not interchangeable. See the <a class="reference external" href="https://www.fluka.eu/Fluka/www/html/fluka.php?id=ins_run&amp;mm2=3">FLUKA installation
-instructions</a>
-and the repository’s <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/blob/d5297c43c041a22b43c65c322d9b51bc7ec8e397/README.md#install-on-linux">installation notes</a>.</p>
+<p>The archive check must print <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code>. <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> names the complete
+installation directory, while <code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> can explicitly select its
+<code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> file. Keep the matching data under <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> at runtime too;
+C8’s <code class="docutils literal notranslate"><span class="pre">CORSIKA_DATA</span></code> directory does not replace it. The <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> guide
+also supplies a proton-shower check after C8 has been installed.</p>
 <p>For an intentional build without FLUKA, append <code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=OFF</span></code> to both the
 check and build commands below. The air application then uses UrQMD for its
 low-energy hadronic model, so the physics configuration changes.</p>
@@ -269,6 +272,10 @@ older PROPOSAL libraries.</p>
 <p>Run these commands from the source directory. <code class="docutils literal notranslate"><span class="pre">--check</span></code> checks prerequisites
 without fetching dependencies or compiling. The full command prepares data,
 resolves dependencies, configures, compiles and installs the program.</p>
+<p>The helper defaults to FLUKA enabled. To specify the library explicitly, add
+<code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=ON</span> <span class="pre">-DC8_FLUKALIB=&quot;$FLUPRO/libflukahp.a&quot;</span></code> to both the check
+and build commands. Configuration must report <code class="docutils literal notranslate"><span class="pre">FLUKA</span> <span class="pre">support</span> <span class="pre">is</span> <span class="pre">enabled.</span></code>
+See <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> for cached-path checks when changing FLUKA installations.</p>
 <p><strong>CPU / OpenMP</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp<span class="w"> </span>--check
 <span class="nv">C8_BUILD_JOBS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp
@@ -356,7 +363,7 @@ are the source references for this page.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="User guide" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="first-shower.html" class="btn btn-neutral float-right" title="Run a first shower" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="fluka.html" class="btn btn-neutral float-right" title="Install and configure FLUKA" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
@@ -365,7 +372,7 @@ are the source references for this page.</p>
     <p>&#169; Copyright 2026, CORSIKA 8 Kokkos contributors.</p>
   </div>
 
-   
+
 
 </footer>
         </div>
@@ -376,7 +383,7 @@ are the source references for this page.</p>
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>
