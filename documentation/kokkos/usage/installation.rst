@@ -30,23 +30,26 @@ On Ubuntu, install the host tools:
 On a cluster, use the site's matching compiler modules. Keep these compilers
 consistent with the Conan profile, including when Conda supplies the build tools.
 
-FLUKA is enabled by default. It is a separately licensed prerequisite and is
-not downloaded by the helper. Prepare a complete compatible installation,
-including its runtime data, and set its location:
+FLUKA is enabled by default for OpenMP, CUDA and HIP. Before continuing, follow
+:doc:`fluka`: register at the publisher, choose a matching Linux/GFortran binary
+and data package, extract both into one installation directory, and run the
+supplied makefile. The helper does not download this separately licensed
+dependency. The guide explains release selection, compiler/glibc compatibility,
+directory layout and how to diagnose missing libraries or data.
+
+After completing that guide, restore and check the installation:
 
 .. code-block:: bash
 
-   export FLUPRO="$HOME/opt/fluka"  # replace with your installation
-   export FLUFOR=gfortran
-   export GFORFLU="$FC"
+   source "$HOME/.config/corsika8/fluka.sh"
    test -r "$FLUPRO/libflukahp.a"
    ar t "$FLUPRO/libflukahp.a" | grep -x ndmhep.o
 
-The C8 interface expects ``libflukahp.a`` containing ``ndmhep.o``. A package with
-a different interface is not interchangeable. See the `FLUKA installation
-instructions <https://www.fluka.eu/Fluka/www/html/fluka.php?id=ins_run&mm2=3>`_
-and the repository's `installation notes
-<https://github.com/BossL668/CORSIKA8-kokkos/blob/d5297c43c041a22b43c65c322d9b51bc7ec8e397/README.md#install-on-linux>`_.
+The archive check must print ``ndmhep.o``. ``FLUPRO`` names the complete
+installation directory, while ``C8_FLUKALIB`` can explicitly select its
+``libflukahp.a`` file. Keep the matching data under ``FLUPRO`` at runtime too;
+C8's ``CORSIKA_DATA`` directory does not replace it. The :doc:`fluka` guide
+also supplies a proton-shower check after C8 has been installed.
 
 For an intentional build without FLUKA, append ``-DWITH_FLUKA=OFF`` to both the
 check and build commands below. The air application then uses UrQMD for its
@@ -118,6 +121,11 @@ Build the selected backend
 Run these commands from the source directory. ``--check`` checks prerequisites
 without fetching dependencies or compiling. The full command prepares data,
 resolves dependencies, configures, compiles and installs the program.
+
+The helper defaults to FLUKA enabled. To specify the library explicitly, add
+``-DWITH_FLUKA=ON -DC8_FLUKALIB="$FLUPRO/libflukahp.a"`` to both the check
+and build commands. Configuration must report ``FLUKA support is enabled.``
+See :doc:`fluka` for cached-path checks when changing FLUKA installations.
 
 **CPU / OpenMP**
 
