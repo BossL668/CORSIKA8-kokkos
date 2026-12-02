@@ -7,17 +7,20 @@ without confusing execution settings with physics settings.
 
 .. note::
 
-   The commands and defaults were checked against the application and build
-   scripts at `d5297c43
+   Unless stated otherwise, commands and defaults were checked against the
+   application and build scripts at `d5297c43
    <https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397>`_
    (12 November 2026). They describe ``c8_air_shower``. For another revision,
    check its installed ``--help`` and matching source. These examples are a
    starting configuration, not a physics-validation or performance benchmark.
+   The :doc:`fluka` installation instructions were updated on 1 December 2026
+   against the publisher's guidance and the current FLUKA interface.
 
 .. toctree::
    :maxdepth: 1
 
    installation
+   fluka
    first-shower
    configuration
    parallel-execution

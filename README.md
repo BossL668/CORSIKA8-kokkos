@@ -122,29 +122,108 @@ Without sudo, use the site's compiler modules or ask the administrator for these
 tools. Keep C++, Fortran and the Conan compiler profile consistent; this guide
 uses system compilers even when Conda supplies the build tools.
 
-**FLUKA is a separately licensed prerequisite, not downloaded by this script.**
-Obtain a compatible Linux/GFortran package from the
-[FLUKA collaboration](https://www.fluka.eu/Fluka/www/html/fluka.php?id=ins_run&mm2=3)
-and complete its installation first. This C8 interface expects `libflukahp.a`
-containing `ndmhep.o`; a differently packaged CERN FLUKA library is not a drop-in
-replacement. Keep the complete installation and runtime data, not only the archive.
-For an installation in `$HOME/opt/fluka`:
+#### Download the FLUKA binary and data packages
+
+FLUKA supplies the default low-energy hadronic model on the CPU, including in
+CUDA and HIP builds. It is separately licensed and **not downloaded by the
+build helper**. Follow the
+[official C8 FLUKA instructions](https://gitlab.iap.kit.edu/AirShowerPhysics/corsika/-/blob/main/README.md#enabling-fluka-support)
+and the steps below. The
+[Wiki: install and configure FLUKA](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html)
+provides more detail and troubleshooting.
+
+1. Check the machine and compiler: `uname -m`, `"$FC" --version`, and
+   `ldd --version` (glibc).
+2. Register at the [FLUKA collaboration download portal](https://www.fluka.eu/Fluka/www/htmls/fluka.php?id=secured_intro).
+   After receiving a FLUKA user ID, sign in to **Download FLUKA binary packages**.
+3. Select the **Linux x86-64 GFortran binary package** matching the target
+   compiler and glibc requirements, plus the **data package for that release**.
+   Download both, for example into `$HOME/Downloads/fluka/`. WSL2 uses the Linux
+   package too. Full FLUKA source and Flair are not required.
+
+**Which version?** On **1 December 2026**, the portal lists **FLUKA 2025.1.4**
+(released 9 June 2026). Use that release for a new installation if its package
+matches your compiler/host, then complete the checks below. Official C8 does
+not prescribe a specific release. This is a download recommendation, not a
+claim that the new release has passed this project's physics validation:
+the existing local library checked for this guide reports `2025.0.0` through
+C8's version probe. To reproduce an existing study, retain its exact binary
+and data packages rather than upgrading silently.
+
+The required archive is `libflukahp.a` containing `ndmhep.o`. The separate
+CERN FLUKA distribution is not a drop-in replacement for this interface.
+Use the actual archive filenames from the portal; a respin can share its base
+release's data package. Older filenames in installation examples do not pin
+the version required by C8.
+
+#### Extract, configure and check FLUKA
+
+Use a new directory for each installation; do not extract over an older release.
+The example uses `$HOME/opt/fluka/2025.1.4`, separate from C8 and its output.
+Create an environment file (edit it instead if it already exists):
 
 ```bash
-export FLUPRO="$HOME/opt/fluka"   # replace with your actual installation
+mkdir -p "$HOME/.config/corsika8"
+cat > "$HOME/.config/corsika8/fluka.sh" <<'EOF'
+export FLUPRO="$HOME/opt/fluka/2025.1.4"
 export FLUFOR=gfortran
-export GFORFLU="$FC"
-test -r "$FLUPRO/libflukahp.a"
+export GFORFLU=/usr/bin/gfortran
+export FC="$GFORFLU"
+EOF
+source "$HOME/.config/corsika8/fluka.sh"
+mkdir -p "$FLUPRO"
+```
+
+Adjust the release directory and compiler path to the packages you selected.
+At the prompts below enter each downloaded file's absolute path, starting
+with `/`, without surrounding quotes. Inspect and extract **both** archives:
+
+```bash
+read -r -e -p "Binary archive (absolute path): " c8_fluka_binary
+read -r -e -p "Data archive (absolute path): " c8_fluka_data
+tar -tf "$c8_fluka_binary" | sed -n '1,12p'
+tar -tf "$c8_fluka_data" | sed -n '1,12p'
+tar -xf "$c8_fluka_binary" -C "$FLUPRO"
+tar -xf "$c8_fluka_data" -C "$FLUPRO"
+sha256sum "$c8_fluka_binary" "$c8_fluka_data" > "$FLUPRO/package-sha256.txt"
+```
+
+`FLUPRO` must directly contain `libflukahp.a`, the supplied `makefile` (or
+`Makefile`), `flutil/` and the runtime data. If extraction adds an outer
+directory, point `FLUPRO` to the directory containing the library and ensure
+the data are there too. Keep the entire data package, including subdirectories.
+The checksum file records the packages used; compare against the publisher's
+checksums too if provided. Then build the supplied utilities and check:
+
+```bash
+(cd "$FLUPRO" && make -j1)
+test -r "$FLUPRO/libflukahp.a" && echo "FLUKA library found"
 ar t "$FLUPRO/libflukahp.a" | grep -x ndmhep.o
-# For a package supplying the standalone executable:
+test -x "$FLUPRO/flukahp" && echo "FLUKA executable built"
 ldd "$FLUPRO/flukahp"
 ```
 
-Fix missing files or `not found` libraries before continuing. Use a package
-compatible with your GFortran version and retain `FLUPRO` when running C8.
-`-DC8_FLUKALIB=/absolute/path/libflukahp.a` can override the link-library path;
-it does not replace FLUKA's runtime data. The helper now stops early if the
-requested library is absent or incompatible and passes `-DWITH_FLUKA=ON` by default.
+Require successful `make`, a printed `ndmhep.o`, and no `not found` libraries.
+This follows the [FLUKA installation manual](https://www.fluka.eu/Fluka/www/html/content/manuals/online/3.2.1.html).
+C8 links the library; it does not launch the standalone `flukahp` executable
+per interaction. Do not modify the original library to remove random-number
+routines: C8 prepares its own copy during the build.
+
+**In every build/run terminal and batch job**, restore the compiler environment
+and run `source "$HOME/.config/corsika8/fluka.sh"`. You may add that line once
+to `~/.bashrc` for interactive Bash. `FLUPRO` is still required at runtime;
+installing C8 does not copy the licensed FLUKA data into `CORSIKA_DATA`.
+
+The build helper enables FLUKA by default. After preparing the build tools and
+source in the next sections, its check/build commands must find this installation.
+To specify it explicitly, append
+`-DWITH_FLUKA=ON -DC8_FLUKALIB="$FLUPRO/libflukahp.a"` to both commands.
+`C8_FLUKALIB` is a **library file**, while `FLUPRO` is the **complete directory**.
+When changing installations, pass the new library path explicitly and rebuild
+so an old CMake cache cannot select a different library. Configuration must
+report `FLUKA support is enabled.` The Wiki also provides a
+[small proton-shower check](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html#fluka-hadronic-check)
+after installation.
 
 If you deliberately want a learning build without FLUKA, append
 `-DWITH_FLUKA=OFF` to **both the check and build commands** below. The air-shower
@@ -581,7 +660,7 @@ ctest --test-dir ../build/openmp --output-on-failure -j1
 | Symptom | What to check |
 |---|---|
 | `conan`, `cmake` or Python module missing | Reactivate the chosen Conda/venv environment; install the build packages above. |
-| FLUKA missing or incompatible | Check `FLUPRO`, `libflukahp.a`, `ndmhep.o` and the package's GFortran compatibility. |
+| FLUKA missing or incompatible | Follow the [FLUKA installation and troubleshooting guide](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html): check both packages, `FLUPRO`, `ndmhep.o`, compiler compatibility and the cached library path. |
 | `nvcc` missing / target unsupported | Install the full compatible toolkit; check `nvcc --version` separately from `nvidia-smi`. |
 | Mixed GPU architectures | Use `C8_CUDA_DEVICE` or an explicit target profile; use a separate build for another target. |
 | HIP device query or runtime fails | Source the same DTK/ROCm environment used to build; check device-file permissions and run the installed `c8_hip_devices`. |

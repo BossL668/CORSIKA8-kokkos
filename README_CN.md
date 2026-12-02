@@ -90,26 +90,95 @@ export FC=/usr/bin/gfortran
 本教程即使使用 Conda，也沿用系统的 GCC/G++/GFortran，不再混装另一套 Conda 编译器。
 上面命令不会安装显卡驱动。
 
-**FLUKA 需要独立许可，脚本不会代为下载。**
-请先从 [FLUKA collaboration 官方安装说明](https://www.fluka.eu/Fluka/www/html/fluka.php?id=ins_run&mm2=3)
-取得与 Linux/GFortran 匹配的包并完成安装。当前 C8 接口需要包含 `ndmhep.o` 的
-`libflukahp.a`；另一套 CERN FLUKA 的库不能直接替换。必须保留完整安装和运行数据，
-不能只复制静态库。假设已经安装在 `$HOME/opt/fluka`：
+#### 下载 FLUKA 程序包和数据包
+
+FLUKA 提供默认的低能强子相互作用，即使使用 CUDA/HIP，相关反应仍在 CPU 上计算，
+因此 GPU 构建也需要它。**FLUKA 需要独立许可，构建脚本不会代为下载。**
+下面按 [官方 C8 的 FLUKA 安装说明](https://gitlab.iap.kit.edu/AirShowerPhysics/corsika/-/blob/main/README.md#enabling-fluka-support)
+整理完整流程。更详细的路径说明、检查命令和排错方法见
+[Wiki：安装和配置 FLUKA](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html)。
+
+1. 在要编译的机器上运行 `uname -m`、`"$FC" --version` 和 `ldd --version`，
+   确认架构、GFortran 和 glibc 版本。
+2. 打开 [FLUKA collaboration 下载入口](https://www.fluka.eu/Fluka/www/htmls/fluka.php?id=secured_intro)，
+   注册教育/科研用户，取得 FLUKA 用户编号（FUID），登录 **Download FLUKA binary packages**。
+3. 下载与目标机器编译器、glibc 要求匹配的 **Linux x86-64 GFortran 程序包**，
+   以及**同一发行版对应的数据包**，两者缺一不可。例如保存到 `$HOME/Downloads/fluka/`。
+   WSL2 也选 Linux 包；不需要申请完整 FLUKA 源码，也不需要安装 Flair 图形界面。
+
+**应该下载哪个版本？** 截至 **2026-12-01**，官网提供 **FLUKA 2025.1.4**
+（2026-06-09 发布）。全新安装可选择该版本中匹配本机环境的包，再完成下述检查。
+官方 C8 安装说明没有锁定某个 FLUKA 小版本。这是下载建议，**不代表已经完成该新包的
+物理验收**：本次检查的现有本地库通过 C8 版本探针返回 `2025.0.0`。
+复现已有结果时，应沿用原测试记录的程序包和数据包，不要直接换成新版。
+
+当前接口要求 `libflukahp.a` 中包含 `ndmhep.o`；另一套独立发行的 CERN FLUKA
+不能直接替换。以下载页面的实际文件名和配套关系为准，小修订版可能共用基础版的数据包，
+不要猜下载链接，也不要把安装示例中的旧版本号误认为 C8 的强制版本。
+
+#### 解压、设置路径并检查
+
+下面以 `$HOME/opt/fluka/2025.1.4` 为安装目录，与 C8 源码和输出分开。
+换版本时使用新的空目录，不要覆盖旧版本。创建环境配置文件；若已存在，请编辑它而非覆盖：
 
 ```bash
-export FLUPRO="$HOME/opt/fluka"   # 改成实际的完整安装目录
+mkdir -p "$HOME/.config/corsika8"
+cat > "$HOME/.config/corsika8/fluka.sh" <<'EOF'
+export FLUPRO="$HOME/opt/fluka/2025.1.4"
 export FLUFOR=gfortran
-export GFORFLU="$FC"
-test -r "$FLUPRO/libflukahp.a"
+export GFORFLU=/usr/bin/gfortran
+export FC="$GFORFLU"
+EOF
+source "$HOME/.config/corsika8/fluka.sh"
+mkdir -p "$FLUPRO"
+```
+
+按实际选择修改版本目录和编译器路径。`FLUPRO` 是完整安装目录；`FLUFOR` 选择
+编译器类型；`GFORFLU` 指定 FLUKA 使用的 GFortran，`FC` 让 C8 使用同一个 Fortran 编译器。
+随后在提示处输入下载文件的完整绝对路径（以 `/` 开头，不加引号），查看并解压**两个包**：
+
+```bash
+read -r -e -p "Binary archive (absolute path): " c8_fluka_binary
+read -r -e -p "Data archive (absolute path): " c8_fluka_data
+tar -tf "$c8_fluka_binary" | sed -n '1,12p'
+tar -tf "$c8_fluka_data" | sed -n '1,12p'
+tar -xf "$c8_fluka_binary" -C "$FLUPRO"
+tar -xf "$c8_fluka_data" -C "$FLUPRO"
+sha256sum "$c8_fluka_binary" "$c8_fluka_data" > "$FLUPRO/package-sha256.txt"
+```
+
+`FLUPRO` 目录下应直接有 `libflukahp.a`、随包提供的 `makefile`（或 `Makefile`）、
+`flutil/` 和运行数据。如果压缩包额外套了一层目录，就将 `FLUPRO` 改为直接包含库的那一层，
+并确保数据也解压到那里。保留完整数据包及其子目录，不能只复制静态库。
+保存 SHA256 用于记录安装包；若官网提供校验值，还应与其核对。
+按 [FLUKA 官方手册](https://www.fluka.eu/Fluka/www/html/content/manuals/online/3.2.1.html)
+执行 `make`，生成工具和独立程序，然后检查：
+
+```bash
+(cd "$FLUPRO" && make -j1)
+test -r "$FLUPRO/libflukahp.a" && echo "FLUKA library found"
 ar t "$FLUPRO/libflukahp.a" | grep -x ndmhep.o
-# 如果安装包提供了独立可执行文件：
+test -x "$FLUPRO/flukahp" && echo "FLUKA executable built"
 ldd "$FLUPRO/flukahp"
 ```
 
-先解决缺文件、`not found` 或 Fortran 版本不兼容，再进行 C8 编译。
-运行 C8 时也保留 `FLUPRO`。可用 `-DC8_FLUKALIB=/绝对路径/libflukahp.a`
-显式指定链接库，但它不替代运行数据。脚本默认传入 `-DWITH_FLUKA=ON`，并在
-下载大量依赖前检查库是否存在、是否符合接口要求。
+要求 `make` 成功、归档检查输出 `ndmhep.o`，且 `ldd` 没有 `not found`。
+C8 链接的是库，不会每次反应都启动 `flukahp`；这一步用于确认安装和工具链。
+也不要手工删除原库中的随机数例程，C8 构建时会自行生成处理后的库副本。
+
+**每次新开终端或提交批处理任务，都要恢复编译器环境，并执行**
+`source "$HOME/.config/corsika8/fluka.sh"`。交互式 Bash 可以把该命令添加一次到
+`~/.bashrc`，但任务脚本仍应显式设置。运行时仍需要 `FLUPRO`，安装 C8 不会把
+FLUKA 的许可数据复制进 `CORSIKA_DATA`；后者是 C8 自身的模型数据目录。
+
+完成后续构建环境、源码和 Conan 准备后，脚本默认开启 FLUKA。如需明确指定安装，
+在后文的检查、构建命令后都加上
+`-DWITH_FLUKA=ON -DC8_FLUKALIB="$FLUPRO/libflukahp.a"`。
+`C8_FLUKALIB` 是**库文件路径**，`FLUPRO` 是**完整安装目录**。
+更换安装后显式传入新的库路径并重新构建，避免 CMake 缓存仍选用旧库。
+配置日志应显示 `FLUKA support is enabled.`；安装后再运行 Wiki 中的
+[小型质子 shower 检查](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html#fluka-hadronic-check)，
+确认强子路径能正常初始化和完成事例。
 
 若仅想学习安装、暂时不用 FLUKA，需要在后面的**检查命令和构建命令**中均显式加
 `-DWITH_FLUKA=OFF`，此时大气应用的低能强子模型使用 UrQMD。这属于物理配置改变，
@@ -497,7 +566,7 @@ ctest --test-dir ../build/openmp --output-on-failure -j1
 | 问题 | 检查方式 |
 |---|---|
 | 找不到 conan/cmake 或 Python 模块 | 重新激活选定 Conda/venv 环境，补齐上述构建依赖。 |
-| FLUKA 缺失或不兼容 | 检查 FLUPRO、libflukahp.a、ndmhep.o 与 GFortran 版本。 |
+| FLUKA 缺失或不兼容 | 按 [FLUKA 安装与排错指南](https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html)检查两个安装包、FLUPRO、ndmhep.o、编译器兼容性及 CMake 缓存路径。 |
 | 找不到 nvcc / 不支持目标架构 | 安装兼容的完整 Toolkit，分别检查 nvcc 与 nvidia-smi。 |
 | 同机 GPU 架构不同 | 使用 C8_CUDA_DEVICE 或显式 profile，换目标时使用独立构建目录。 |
 | HIP 设备查询或运行失败 | 加载构建时使用的 DTK／ROCm 环境，检查设备文件权限，运行已安装的 c8_hip_devices。 |

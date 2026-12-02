@@ -16,12 +16,18 @@ Choose the installation you built. For OpenMP:
    export C8_INSTALL="$HOME/corsika8-workspace/install/openmp"
    export C8_BIN="$C8_INSTALL/bin/c8_air_shower"
    export CORSIKA_DATA="$C8_INSTALL/share/corsika/data"
+   source "$HOME/.config/corsika8/fluka.sh"
    mkdir -p "$HOME/corsika8-runs"
    cd "$HOME/corsika8-runs"
    "$C8_BIN" --help
 
 Use ``install/cuda`` or ``install/hip`` for a GPU executable. Retain the
-compatible runtime environment and ``FLUPRO`` from installation. For HIP,
+compatible runtime environment. The environment file above is created in
+:doc:`fluka`; if using another installation, set ``FLUPRO`` to its complete
+library/data directory instead. Omit that command only for a build explicitly
+configured without FLUKA. A separate :ref:`FLUKA hadronic check
+<fluka-hadronic-check>` uses a proton shower to exercise the hadronic setup.
+For HIP,
 source the site's ROCm/DTK environment and check the installed device helper:
 
 .. code-block:: bash

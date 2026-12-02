@@ -43,7 +43,10 @@ in the README. Other HIP toolchain/architecture combinations require their
 own validation.
 
 The helpers enable FLUKA by default. Prepare a compatible licensed installation
-and set ``FLUPRO`` first; ``-DWITH_FLUKA=OFF`` explicitly selects a different
+and set ``FLUPRO`` first. See the `FLUKA installation guide
+<https://bossl668.github.io/CORSIKA8-kokkos/usage/fluka.html>`_ for registration,
+version and compiler selection, both required archives, extraction and runtime
+configuration. ``-DWITH_FLUKA=OFF`` explicitly selects a different
 low-energy model. Use ``bash tools/build_kokkos.sh cuda --check`` to check the
 toolchain and automatically selected GPU profile without building. Full Conda
 and venv setup instructions are in the root README.
