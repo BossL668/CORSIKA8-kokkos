@@ -162,6 +162,7 @@ namespace corsika::kokkos::radio {
     if (name == "adaptive" || name == "cherenkov") return AntennaPattern::Adaptive;
     if (name == "one-arm" || name == "one_arm") return AntennaPattern::OneArm;
     if (name == "21cma-test161") return AntennaPattern::Cma21Test161;
+    if (name == "21cma-ring169") return AntennaPattern::Cma21Ring169;
     if (name == "none") return AntennaPattern::None;
     throw std::invalid_argument("unknown antenna pattern: " + std::string(name));
   }
@@ -178,6 +179,8 @@ namespace corsika::kokkos::radio {
         return "one-arm";
       case AntennaPattern::Cma21Test161:
         return "21cma-test161";
+      case AntennaPattern::Cma21Ring169:
+        return "21cma-ring169";
       case AntennaPattern::None:
         return "none";
     }
@@ -203,6 +206,21 @@ namespace corsika::kokkos::radio {
                             19.89970517132409 * std::log10(primaryEnergyGeV / 1.e8));
   }
 
+  double cherenkovRadius21Cma169(double const zenithRad, double const primaryEnergyGeV) {
+    if (!std::isfinite(zenithRad) || zenithRad < 30. * pi / 180. - 1.e-12 ||
+        zenithRad > 75. * pi / 180. + 1.e-12 || !std::isfinite(primaryEnergyGeV) ||
+        primaryEnergyGeV < 1.e7 || primaryEnergyGeV > 1.e10) {
+      throw std::invalid_argument(
+          "21cma-ring169 requires zenith in [30, 75] degrees and primary energy "
+          "in [1e7, 1e10] GeV");
+    }
+    // Frozen geometrical layout guide, 2026-12-02. The fitted radius is not
+    // a frequency-dependent fluence peak or a shower-development selection.
+    return std::max(0., 2.2294298161867387 * std::exp(3.962576813858599 * zenithRad) +
+                            35.86204176384254 -
+                            13.151816571326925 * std::log10(primaryEnergyGeV / 1.e8));
+  }
+
   std::vector<AntennaPosition> makeAntennaLayout(AntennaLayoutConfig const& config) {
     if (config.pattern_ == AntennaPattern::None) return {};
     if (config.pattern_ == AntennaPattern::Cma21Test161) {
@@ -225,6 +243,42 @@ namespace corsika::kokkos::radio {
       double const outerWidth = std::max({60., upper - lower, 0.5 * radius});
       for (double const fraction : {0.1, 0.3, 0.6, 1.}) {
         radii.push_back(upper + fraction * outerWidth);
+      }
+      auto const projection = makeProjection(config);
+      std::vector<AntennaPosition> result{{0., 0., config.groundHeightM_}};
+      appendRadialSet(result, projection, radii, azimuths(45.), config.groundHeightM_);
+      return result;
+    }
+    if (config.pattern_ == AntennaPattern::Cma21Ring169) {
+      double const radius =
+          cherenkovRadius21Cma169(config.zenithRad_, config.primaryEnergyGeV_);
+      double const lower = std::max(5.5, radius - std::max(120., 0.5 * radius));
+      double const upper = radius + std::max(80., 0.3 * radius);
+      double const denseStep = (upper - lower) / 11.;
+      std::vector<double> radii;
+      radii.reserve(21);
+      if (lower / 6. < denseStep) {
+        // Keep all five inner and twelve dense samples when their regions
+        // merge. The shared core is the only zero-radius observer.
+        radii = linearSpacing(upper / 17., upper, 17);
+      } else {
+        radii = linearSpacing(lower / 6., 5. * lower / 6., 5);
+        auto const dense = linearSpacing(lower, upper, 12);
+        radii.insert(radii.end(), dense.begin(), dense.end());
+      }
+      // Preserve the wider 161-point proposal's outer-spacing rule, evaluated
+      // with this radius guide, when adding the twelfth dense point. The first
+      // outer gap is no smaller than the dense gap and subsequent gaps grow.
+      double const narrowLower = std::max(5.5, radius - 60.);
+      double const narrowUpper = radius + 40.;
+      double const minimumOuterRadius =
+          narrowUpper + std::max({60., narrowUpper - narrowLower, 0.5 * radius});
+      double const previousDenseStep = (upper - lower) / 10.;
+      double const outerStep =
+          std::max(lower / 6. < previousDenseStep ? upper / 16. : previousDenseStep,
+                   (minimumOuterRadius - upper) / 5.5);
+      for (double const fraction : {1., 2.25, 3.75, 5.5}) {
+        radii.push_back(upper + fraction * outerStep);
       }
       auto const projection = makeProjection(config);
       std::vector<AntennaPosition> result{{0., 0., config.groundHeightM_}};
@@ -307,6 +361,7 @@ namespace corsika::kokkos::radio {
       }
       case AntennaPattern::None:
       case AntennaPattern::Cma21Test161: // Handled before the generic layout controls.
+      case AntennaPattern::Cma21Ring169:
         break;
     }
     return result;

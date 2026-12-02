@@ -24,7 +24,13 @@ specified. The default `--antenna-pattern starship` reproduces the Python
 simulationtool star pattern (8 arms and 30 radial values, 240 positions).
 Available alternatives are `dense` (24 arms, 720 positions), `adaptive` (15°
 sampling around the empirical Cherenkov radius and sparse 8-arm inner/outer
-zones), `one-arm`, and `none`.
+zones), `one-arm`, and `none`. Site-specific alternatives are
+[`21cma-test161`](../documentation/21cma-test161.md), which preserves the earlier
+test layout, and [`21cma-ring169`](../documentation/21cma-ring169.md), which uses
+the 2026-12-02 energy-dependent geometrical radius guide with five inner,
+twelve dense and four outer samples per arm plus one shared core. Supply a
+fixed `--energy` in GeV; the guide's calibration and extrapolation limits are
+documented with the layout.
 
 For example, the adaptive layout can be selected with:
 

@@ -22,7 +22,15 @@ namespace corsika::kokkos::radio {
    * of its 720-position dense pattern.  ``Adaptive`` keeps that spacing near
    * the empirical Cherenkov radius and uses eight arms elsewhere.
    */
-  enum class AntennaPattern { Starship, Dense, Adaptive, OneArm, Cma21Test161, None };
+  enum class AntennaPattern {
+    Starship,
+    Dense,
+    Adaptive,
+    OneArm,
+    Cma21Test161,
+    None,
+    Cma21Ring169
+  };
 
   struct AntennaPosition {
     // North and west are metre offsets relative to the shower core.  upM_ is
@@ -43,8 +51,8 @@ namespace corsika::kokkos::radio {
     double groundHeightM_{};
     double maxRadiusM_{500.};
 
-    // Required only by the energy-dependent 21CMA test layout. Total primary
-    // energy, in GeV; the calibrated primary species is a proton.
+    // Required by the energy-dependent 21CMA layouts. Total primary energy,
+    // in GeV; the calibrated primary species is a proton.
     double primaryEnergyGeV_{};
 
     // Adaptive layout controls.  The defaults reproduce the validated Python
@@ -79,6 +87,15 @@ namespace corsika::kokkos::radio {
    * The highest energy decade is extrapolated. See documentation/21cma-test161.md.
    */
   double cherenkovRadius21Cma(double zenithRad, double primaryEnergyGeV);
+
+  /**
+   * Geometrical ring-radius guide fitted on 2026-12-02 for the 169-antenna layout.
+   * Accepts zeniths from 30 to 75 degrees and energies from 1e7 to 1e10 GeV.
+   * Calibration covers proton showers at 41.0799 to 75 degrees and 1e7 to 1e9
+   * GeV. The remaining accepted domain is extrapolation, not a validity claim.
+   * See documentation/21cma-ring169.md.
+   */
+  double cherenkovRadius21Cma169(double zenithRad, double primaryEnergyGeV);
 
   /**
    * Construct a pattern in the local ground frame.
