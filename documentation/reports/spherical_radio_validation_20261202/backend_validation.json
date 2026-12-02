@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-02",
+  "status": "passed_for_listed_tests_and_configurations",
+  "new_shower_simulations_started": 0,
+  "production_deployed": false,
+  "backends": {
+    "openmp": {
+      "full_candidate_backend_rebuild": true,
+      "reused_old_radio_ABI": false,
+      "application_compiled_and_linked": true,
+      "ctest_passed": true,
+      "ctest_programs": 6,
+      "junit_assertions": {
+        "testAntennaLayout": {
+          "tests": 360374,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testRadioProjection": {
+          "tests": 1652428,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testRadioAccumulator": {
+          "tests": 7097214,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testSphericalRadioProjection": {
+          "tests": 361128,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "gpu_device": null,
+      "driver_version": null,
+      "build_type": "Release",
+      "application_extra_compile_options": [
+        "-O0",
+        "-g0",
+        "-fmax-errors=3"
+      ],
+      "candidate_device_and_test_code_optimization": "Release -O3 (no -O1 override)"
+    },
+    "cuda": {
+      "full_candidate_backend_rebuild": true,
+      "reused_old_radio_ABI": false,
+      "application_compiled_and_linked": true,
+      "ctest_passed": true,
+      "ctest_programs": 5,
+      "junit_assertions": {
+        "testAntennaLayout": {
+          "tests": 360374,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testRadioProjection": {
+          "tests": 1652428,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testRadioAccumulator": {
+          "tests": 7097419,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testSphericalRadioProjection": {
+          "tests": 361128,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "gpu_device": "RTX 4060 Laptop GPU",
+      "driver_version": "560.94",
+      "build_type": "Release",
+      "application_extra_compile_options": [
+        "-O0",
+        "-g0",
+        "-fmax-errors=3"
+      ],
+      "candidate_device_and_test_code_optimization": "Release -O3 (no -O1 override)"
+    },
+    "hip": {
+      "gpu_device": "Z100L",
+      "architecture": "gfx906",
+      "DTK": "22.10.1",
+      "Kokkos": "4.7.3",
+      "build_type": "Release",
+      "optimization": "-O3",
+      "full_application_rebuilt": false,
+      "passed": true,
+      "test_programs": 4,
+      "tests": {
+        "testSphericalRadioProjection": {
+          "returncode": 0,
+          "binary_sha256": "ffc548e08ad6de847652085f803450c76bc7a9e85a4c8e7423e056620c4a99fd",
+          "assertions": 361128,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testSphericalRadio": {
+          "returncode": 0,
+          "binary_sha256": "61ac6efa4443836489ceec6f1a05c62f664e37f298770c00dfa2743e0b7a6675",
+          "assertions": 650,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testRadioProjection": {
+          "returncode": 0,
+          "binary_sha256": "91bbb5251d4c8d1efaa26989caf13f197240fd682237601e2df7a909cad63d92",
+          "assertions": 1652428,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "testCra15SphericalHIP": {
+          "returncode": 0,
+          "binary_sha256": "57af16ff82b9a00b7630bbfaa16b264ac410d98aa233264809537a0abf8b2935",
+          "assertions": 226833,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "cra15_comparison": {
+        "paths_per_interpolation_mode": 207,
+        "maximum_host_device_delay_difference_ns": {
+          "nearest": 8.140235570664546e-12,
+          "linear": 8.134495447315048e-12
+        },
+        "physical_absolute_accuracy_claim": false,
+        "input_sha256": "8a99046425b1bf4344577132d42d9fa8750d28632d352ea2ef15853ee07b86e7"
+      },
+      "optimization_limitation": {
+        "temporary_O1_configuration_passed": false,
+        "failure": "GPU VM fault in flat table-edge regression and metadata-only diagnostic",
+        "root_cause_fully_established": false,
+        "complete_original_test_passed_with_O3": true,
+        "numerical_source_or_tolerances_changed_for_pass": false
+      }
+    }
+  }
+}

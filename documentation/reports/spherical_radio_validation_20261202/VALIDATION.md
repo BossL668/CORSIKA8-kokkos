@@ -62,6 +62,9 @@ altitudes 3/20/100 km, and ray angles 69.518801/75/89 degrees are covered.
 For the 36 combinations of the four actual production curved angles and nine
 source altitudes, the maximum C8-linear versus independent-reference residual
 is 4.30e-9 ns. These values describe this test set, not a universal error bound.
+The residuals in this narrow-angle subset are smaller than the measured
+reference-convergence variation. They must not be interpreted as an absolute
+accuracy claim at the 1e-9 ns scale; the convergence check limits that inference.
 
 The largest C7 differences arise from its coarser angular tabulation and
 primitive accumulation. The independent fine integral agrees with C8 much more
@@ -98,7 +101,8 @@ The checked physics is a straight ray through a radially stratified refractivity
 field. Neither this C7 path nor the C8 implementation performs refractive ray
 bending. This probe does not test complete C7 showers, antenna fluence
 normalization, device memory safety, arbitrary discontinuous optical profiles,
-or transport through solid Earth. CPU/CUDA/HIP device tests are separate checks.
+or transport through solid Earth. The separate [CPU/CUDA/HIP checks](BACKENDS.md)
+and their tested build configurations are recorded alongside this report.
 
 The aggregate [summary](summary.json) and [PDF figure](c7_c8_delay_comparison.pdf)
 contain no C7 source code or meteorological input table. Extracted C7 source and
