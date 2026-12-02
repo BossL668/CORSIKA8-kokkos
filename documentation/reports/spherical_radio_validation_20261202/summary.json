@@ -1,0 +1,354 @@
+{
+  "passed": true,
+  "axial_and_special_paths": 221,
+  "offset_observer_paths": 54,
+  "c7_radius_m": 6371315.0,
+  "c8_default_radius_m": 6371000.0,
+  "comparison_geometry": "C7 and C8 use the same C7 Earth radius and identical Cartesian endpoints; native C8 radius effects are separately recorded",
+  "c7_method": "Unmodified extracted TPlotter.cc initialization and query routines, original ThreeVector, original 10000 tan bins and float tables; no shower simulation",
+  "primary_local_interpolation_comparison": "C7 linear versus C8 linear; C8 nearest result separately reported",
+  "c8_linear_absolute_gate_ns": 0.002,
+  "independent_reference_convergence_gate_ns": 0.0002,
+  "groups": {
+    "all_axial_and_special": {
+      "count": 221,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.029242975543738225,
+        "signed_value_ns": 0.029242975543738225,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 6.748198163819552e-06,
+        "signed_value_ns": -6.748198163819552e-06,
+        "source_height_m": 113000.001,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.029242979459224827,
+        "signed_value_ns": -0.029242979459224827,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 0.0002401027065843664,
+        "signed_value_ns": 0.0002401027065843664,
+        "source_height_m": 20000.0,
+        "ray_angle_deg": 88.5,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 0.016700389008349248,
+        "signed_value_ns": -0.016700389008349248,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 91.5,
+        "observer_x_m": 0.0,
+        "case_group": "radial_turning_above_earth"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 3.2630655510956785e-08,
+        "signed_value_ns": -3.2630655510956785e-08,
+        "source_height_m": 15000.0,
+        "ray_angle_deg": 45.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      }
+    },
+    "standard_3_to_100km": {
+      "count": 171,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.029242975543738225,
+        "signed_value_ns": 0.029242975543738225,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 1.9081662969711033e-06,
+        "signed_value_ns": 1.9081662969711033e-06,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 88.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.029242979459224827,
+        "signed_value_ns": -0.029242979459224827,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 0.0002401027065843664,
+        "signed_value_ns": 0.0002401027065843664,
+        "source_height_m": 20000.0,
+        "ray_angle_deg": 88.5,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 0.00532289316385004,
+        "signed_value_ns": -0.00532289316385004,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 90.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 3.2630655510956785e-08,
+        "signed_value_ns": -3.2630655510956785e-08,
+        "source_height_m": 15000.0,
+        "ray_angle_deg": 45.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      }
+    },
+    "actual_four_production_curved_angles_3_to_100km": {
+      "count": 36,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.014369444871302761,
+        "signed_value_ns": -0.014369444871302761,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 73.19116793182859,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 4.298538414104769e-09,
+        "signed_value_ns": -4.298538414104769e-09,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.014369448842558086,
+        "signed_value_ns": 0.014369448842558086,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 73.19116793182859,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 2.5788082780309196e-10,
+        "signed_value_ns": 2.5788082780309196e-10,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 1.5615143109215524e-05,
+        "signed_value_ns": -1.5615143109215524e-05,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 2.1483268053401616e-08,
+        "signed_value_ns": -2.1483268053401616e-08,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 69.51880127522705,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      }
+    },
+    "75deg_all_heights": {
+      "count": 41,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.0017528416319869677,
+        "signed_value_ns": 0.0017528416319869677,
+        "source_height_m": 15000.0,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 6.748198163819552e-06,
+        "signed_value_ns": -6.748198163819552e-06,
+        "source_height_m": 113000.001,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.0017528441291503327,
+        "signed_value_ns": -0.0017528441291503327,
+        "source_height_m": 15000.0,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 1.4139118974298981e-05,
+        "signed_value_ns": 1.4139118974298981e-05,
+        "source_height_m": 113000.001,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 1.5615161171211867e-05,
+        "signed_value_ns": -1.5615161171211867e-05,
+        "source_height_m": 112829.199,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 1.4194474040607474e-08,
+        "signed_value_ns": 1.4194474040607474e-08,
+        "source_height_m": 5521.864674151934,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      }
+    },
+    "c7_table_route": {
+      "count": 165,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.029242975543738225,
+        "signed_value_ns": 0.029242975543738225,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 6.748198163819552e-06,
+        "signed_value_ns": -6.748198163819552e-06,
+        "source_height_m": 113000.001,
+        "ray_angle_deg": 75.0,
+        "observer_x_m": 0.0,
+        "case_group": "profile_extension_and_density_boundaries"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.029242979459224827,
+        "signed_value_ns": -0.029242979459224827,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 67.999,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 0.00023030682387314982,
+        "signed_value_ns": -0.00023030682387314982,
+        "source_height_m": 6000.0,
+        "ray_angle_deg": 88.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 0.0012912800851268003,
+        "signed_value_ns": -0.0012912800851268003,
+        "source_height_m": 100000.0,
+        "ray_angle_deg": 88.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 3.2630655510956785e-08,
+        "signed_value_ns": -3.2630655510956785e-08,
+        "source_height_m": 15000.0,
+        "ray_angle_deg": 45.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      }
+    },
+    "c7_numeric_fallback": {
+      "count": 56,
+      "c8_linear_minus_c7_ns": {
+        "absolute_max_ns": 0.004844148748986754,
+        "signed_value_ns": -0.004844148748986754,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 91.5,
+        "observer_x_m": 0.0,
+        "case_group": "radial_turning_above_earth"
+      },
+      "c8_linear_minus_reference_ns": {
+        "absolute_max_ns": 1.2282101238270116e-06,
+        "signed_value_ns": 1.2282101238270116e-06,
+        "source_height_m": 20000.0,
+        "ray_angle_deg": 89.0,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c7_minus_reference_ns": {
+        "absolute_max_ns": 0.0048446605179606195,
+        "signed_value_ns": 0.0048446605179606195,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 91.5,
+        "observer_x_m": 0.0,
+        "case_group": "radial_turning_above_earth"
+      },
+      "c8_nearest_minus_linear_ns": {
+        "absolute_max_ns": 0.0002401027065843664,
+        "signed_value_ns": 0.0002401027065843664,
+        "source_height_m": 20000.0,
+        "ray_angle_deg": 88.5,
+        "observer_x_m": 0.0,
+        "case_group": "height_angle_grid"
+      },
+      "c8_radius_effect_ns": {
+        "absolute_max_ns": 0.016700389008349248,
+        "signed_value_ns": -0.016700389008349248,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 91.5,
+        "observer_x_m": 0.0,
+        "case_group": "radial_turning_above_earth"
+      },
+      "reference_convergence_ns": {
+        "absolute_max_ns": 2.2091626306064427e-09,
+        "signed_value_ns": 2.2091626306064427e-09,
+        "source_height_m": 4000.0,
+        "ray_angle_deg": 91.5,
+        "observer_x_m": 0.0,
+        "case_group": "radial_turning_above_earth"
+      }
+    }
+  },
+  "offset_observer": {
+    "c8_linear_minus_c7_ns": {
+      "absolute_max_ns": 0.009607784836145328,
+      "signed_value_ns": -0.009607784836145328,
+      "source_height_m": 100000.0,
+      "ray_angle_deg": 69.51880127522705,
+      "observer_x_m": 500.0,
+      "case_group": "offset_observer"
+    },
+    "c8_linear_minus_reference_ns": {
+      "absolute_max_ns": 1.191590342841664e-06,
+      "signed_value_ns": 1.191590342841664e-06,
+      "source_height_m": 20000.0,
+      "ray_angle_deg": 89.0,
+      "observer_x_m": 500.0,
+      "case_group": "offset_observer"
+    },
+    "reference_convergence_ns": {
+      "absolute_max_ns": 1.4701292627705698e-08,
+      "signed_value_ns": -1.4701292627705698e-08,
+      "source_height_m": 20000.0,
+      "ray_angle_deg": 75.0,
+      "observer_x_m": 1500.0,
+      "case_group": "offset_observer"
+    }
+  },
+  "literal_c7_matches_c8_bitwise": false,
+  "reason_for_nonzero_c7_difference": "Different documented numerical approximations: C7 nearest tan(theta) angular bins, float primitive and intersection-distance storage, rectangular sums; fallback midpoint 5 km/minimum 25 steps. C8 uses double primitives and higher-order interpolation/quadrature.",
+  "not_validated_by_this_probe": [
+    "C7 complete shower waveforms",
+    "all possible refractivity profiles",
+    "GPU memory safety",
+    "ray bending"
+  ]
+}

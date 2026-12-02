@@ -46,6 +46,13 @@ integration for unsupported rays. This implementation independently evaluates
 the same line integral; its table coordinates, precision and quadrature differ.
 It is therefore not intended to reproduce C7's tabulation roundoff bit for bit.
 
+An additional `direct C7 comparison report
+<https://github.com/BossL668/CORSIKA8-kokkos/blob/CORSIKA8-kokkos/documentation/reports/spherical_radio_validation_20261202/VALIDATION.md>`_ records execution of
+the original C7 routines on 275 matched paths, including displaced ground
+observers. It separates interpolation choices and Earth-radius conventions from
+the numerical propagation comparison. The report distributes only aggregate
+results and figures, not the licensed C7 source or meteorological input table.
+
 This model assumes radial symmetry. It does not include ray bending, reflection,
 terrain occultation or lateral atmospheric variations. A straight path crossing
 solid Earth is outside the atmospheric use case; this propagator is not an
