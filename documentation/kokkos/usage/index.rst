@@ -15,6 +15,9 @@ without confusing execution settings with physics settings.
    starting configuration, not a physics-validation or performance benchmark.
    The :doc:`fluka` installation instructions were updated on 1 December 2026
    against the publisher's guidance and the current FLUKA interface.
+   The :doc:`installation` walkthrough was expanded on 3 December 2026 and
+   checked against the build helper at ``1acdc48b``; its prerequisite checks
+   do not substitute for a complete build and event test on a new machine.
 
 .. toctree::
    :maxdepth: 1

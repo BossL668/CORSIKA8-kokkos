@@ -1,6 +1,7 @@
 # CORSIKA8-kokkos
 
 [English installation guide](README.md) · [后端与场景说明](documentation/kokkos.rst)
+· [在线安装教程（英文）](https://bossl668.github.io/CORSIKA8-kokkos/usage/installation.html)
 
 基于 CORSIKA 8 的大气簇射与射电模拟程序，可选择 Kokkos CPU/GPU 后端。
 `c8_air_shower` 应用通过库接口接入输运、调度、环境转换和输出。
@@ -247,6 +248,35 @@ conan --version
 每次打开新终端，重新激活所选环境并设置编译器、FLUKA 变量。
 `particle` 和 `hepunits` 是构建依赖；画图或读取 Parquet 的 `matplotlib`、
 `pyarrow` 等可以之后再装。
+
+#### 重新打开终端后如何恢复环境
+
+如果按前文安装了 Miniconda：
+
+```bash
+source "$HOME/miniconda3/etc/profile.d/conda.sh"
+conda activate corsika8
+```
+
+如果选择的是 venv，则改用下面这一条，不要同时激活两个环境：
+
+```bash
+source "$HOME/venvs/corsika8/bin/activate"
+```
+
+然后恢复系统编译器和第 1 步创建的 FLUKA 配置：
+
+```bash
+export CC=/usr/bin/gcc
+export CXX=/usr/bin/g++
+export FC=/usr/bin/gfortran
+source "$HOME/.config/corsika8/fluka.sh"
+```
+
+使用服务器已有的 Conda 或编译器模块时，改成相应路径。只有明确使用
+`-DWITH_FLUKA=OFF` 构建时才省略 FLUKA 那一行。HIP 还需加载编译时使用的
+ROCm／DTK 环境。批处理任务脚本也要包含这些设置；编译完成后运行程序仍需找到
+匹配的运行库及模型数据。
 
 ### 3. 下载源码，检查 Conan
 

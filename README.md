@@ -1,6 +1,7 @@
 # CORSIKA8-kokkos
 
 [中文说明](README_CN.md) · [Application and backend guide](documentation/kokkos.rst)
+· [Online installation tutorial](https://bossl668.github.io/CORSIKA8-kokkos/usage/installation.html)
 
 CORSIKA 8 air-shower simulations with optional Kokkos electromagnetic
 transport and radio calculation. The native `c8_air_shower` application uses
@@ -298,6 +299,36 @@ In each new terminal, reactivate the selected environment and restore the compil
 and FLUKA variables before building/running. `particle` and `hepunits` are build
 requirements, not plotting packages. Optional analysis tools such as `matplotlib`
 and `pyarrow` can be installed later.
+
+#### Resume in a new terminal
+
+For the Miniconda installation above:
+
+```bash
+source "$HOME/miniconda3/etc/profile.d/conda.sh"
+conda activate corsika8
+```
+
+For the venv alternative, use this instead:
+
+```bash
+source "$HOME/venvs/corsika8/bin/activate"
+```
+
+Then restore the system compilers and the FLUKA environment created in step 1:
+
+```bash
+export CC=/usr/bin/gcc
+export CXX=/usr/bin/g++
+export FC=/usr/bin/gfortran
+source "$HOME/.config/corsika8/fluka.sh"
+```
+
+For a site-provided Conda installation or compiler module, use its actual paths.
+Omit the FLUKA line only if you deliberately built with `-DWITH_FLUKA=OFF`.
+For HIP, also source the same ROCm/DTK environment used for compilation. Include
+these steps in batch-job scripts too; the executable still needs its runtime
+libraries and model-data paths after the build has finished.
 
 ### 3. Get the source and check Conan
 
