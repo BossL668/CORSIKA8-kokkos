@@ -181,16 +181,20 @@ medium. The transport environment selects material nodes and boundaries. The
 radio configuration supplies the optical model needed between an emission
 segment and an observer. Exporting a transport environment therefore does not
 automatically provide a radio propagator for every geometry.</p>
-<p>The ordinary <code class="docutils literal notranslate"><span class="pre">RadioAccumulator</span></code> supports the flat-atmosphere and homogeneous
-configurations described below. Firn propagation uses separate interfaces under
+<p>The ordinary <code class="docutils literal notranslate"><span class="pre">RadioAccumulator</span></code> supports the flat-atmosphere,
+spherical-atmosphere and homogeneous configurations described below.
+Firn propagation uses separate interfaces under
 <code class="docutils literal notranslate"><span class="pre">corsika/kokkos/radio/firn/</span></code>. These interfaces share cascade track delivery,
 but do not use the ordinary accumulator’s propagation snapshot.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This page describes source support at <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397">d5297c43</a>.
+<p>Except for the later spherical-atmosphere addition, this page describes
+source support at <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397">d5297c43</a>.
 Supported configuration, numerical agreement and independent physical
 validation are separate requirements; the tests listed below establish
-specific numerical comparisons, not universal validity in complex media.</p>
+specific numerical comparisons, not universal validity in complex media.
+The spherical-atmosphere entry follows the subsequent implementation and
+validation recorded at <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/tree/1acdc48bb79ac45424cf861a3686824fcedb1fe0">1acdc48b</a>.</p>
 </div>
 <section id="supported-configurations">
 <h2>Supported configurations<a class="headerlink" href="#supported-configurations" title="Link to this heading"></a></h2>
@@ -218,19 +222,24 @@ No general interface refraction or reflected paths.</p></td>
 <code class="docutils literal notranslate"><span class="pre">make_homogeneous_radio_config</span></code>.</p></td>
 <td><p>Constant refractive index along the entire source–observer path.</p></td>
 </tr>
-<tr class="row-even"><td><p>Firn geometrical optics</p></td>
+<tr class="row-even"><td><p>Spherical atmosphere</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RadioAccumulator</span></code> with <code class="docutils literal notranslate"><span class="pre">atmosphere::make_spherical_radio_config</span></code>.</p></td>
+<td><p>Straight rays with radial heights and slant-integrated refractivity.
+Select <code class="docutils literal notranslate"><span class="pre">--radio-propagator</span> <span class="pre">curved</span></code>; see the <a class="reference external" href="https://github.com/BossL668/CORSIKA8-kokkos/blob/1acdc48bb79ac45424cf861a3686824fcedb1fe0/documentation/spherical_radio_propagation.rst">spherical radio guide</a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Firn geometrical optics</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CoherentStratifiedGOBackend</span></code> or
 <code class="docutils literal notranslate"><span class="pre">IGeometricalOpticsAccumulator</span></code>.</p></td>
 <td><p>Direct, turning and surface-reflected rays. The device implementation
 accepts the exponential optical profile exported by the firn application.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Firn full-wave response</p></td>
+<tr class="row-even"><td><p>Firn full-wave response</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TabulatedCoherentFullWaveBackend</span></code> or
 <code class="docutils literal notranslate"><span class="pre">IFullWaveAccumulator</span></code>.</p></td>
 <td><p>Precomputed Green-response data with explicit source-depth, distance,
 observer-depth and frequency coverage.</p></td>
 </tr>
-<tr class="row-even"><td><p>Firn hybrid response</p></td>
+<tr class="row-odd"><td><p>Firn hybrid response</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">HybridCoherentFullWaveBackend</span></code>.</p></td>
 <td><p>Host path only: use the table where covered, otherwise try geometrical
 optics. The Kokkos application path rejects this selection.</p></td>

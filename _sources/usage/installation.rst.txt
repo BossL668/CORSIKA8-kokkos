@@ -7,13 +7,20 @@ system. You do not need an OpenMP installation before building a GPU backend.
 The application is a native binary; Python supplies build and optional analysis
 tools.
 
+The examples below use Bash on Ubuntu 22.04/24.04 or WSL2. Follow the sections
+in order: host tools and FLUKA, one build-tool environment, source/dependencies,
+then the backend you intend to use. The same walkthrough is available in the
+`English README <https://github.com/BossL668/CORSIKA8-kokkos/blob/CORSIKA8-kokkos/README.md#install-on-linux>`_
+and `Chinese README <https://github.com/BossL668/CORSIKA8-kokkos/blob/CORSIKA8-kokkos/README_CN.md>`_.
+
 Prepare the host tools and FLUKA
 --------------------------------
 
 The documented build uses C++17, GCC 11 or newer with a compatible GFortran,
 CMake 3.24--3.x and Conan 2. The repository pins Kokkos to 4.7.03. Start with one
 compile job and allow space for source, dependency caches and model data in
-addition to simulation output.
+addition to simulation output. Check ``df -h`` and ``free -h`` before building;
+on WSL also check free space on the Windows drive holding the virtual disk.
 
 On Ubuntu, install the host tools:
 
@@ -58,13 +65,37 @@ low-energy hadronic model, so the physics configuration changes.
 Choose one build-tool environment
 ---------------------------------
 
-Use either Conda or a Python virtual environment. Activate it again in each
-terminal used for building, together with the compiler and FLUKA variables.
+Use either Conda or a Python virtual environment, not both at the same time.
+Python runs Conan and build-time code generation; the installed simulation
+program is a native binary. Keep the system/site compilers selected above.
 
-**Conda.** If necessary, first install `Miniforge
-<https://github.com/conda-forge/miniforge#install>`_ or `Miniconda
-<https://www.anaconda.com/docs/getting-started/installation>`_ for your operating
-system. Then create an environment:
+Miniconda or Miniforge
+~~~~~~~~~~~~~~~~~~~~~~
+
+If Conda is already available, skip its installer. Otherwise, for Linux
+x86-64, including x86-64 WSL2, download Miniconda:
+
+.. code-block:: bash
+
+   mkdir -p "$HOME/Downloads"
+   cd "$HOME/Downloads"
+   curl -fLO https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+   sha256sum Miniconda3-latest-Linux-x86_64.sh
+
+Compare the checksum with the same filename in the `official installer index
+<https://repo.anaconda.com/miniconda/>`_, then install:
+
+.. code-block:: bash
+
+   bash Miniconda3-latest-Linux-x86_64.sh
+   source "$HOME/miniconda3/etc/profile.d/conda.sh"
+
+Follow the installer prompts. The second command uses the default installation
+directory; adjust it if you chose another. Do not overwrite an existing Conda
+installation. For other platforms, use the matching `Miniconda installer
+<https://www.anaconda.com/docs/getting-started/installation>`_.
+`Miniforge <https://github.com/conda-forge/miniforge#install>`_ is an alternative;
+source its own ``etc/profile.d/conda.sh``. Create the build environment:
 
 .. code-block:: bash
 
@@ -73,8 +104,15 @@ system. Then create an environment:
    conda activate corsika8
    python -m pip install 'conan>=2,<3' particle==0.25.1 hepunits==2.4.1
 
-**Without Conda.** On Ubuntu 22.04/24.04, use the system Python in a virtual
-environment:
+If ``corsika8`` already exists, inspect it before reusing it or choose a new
+environment name. A second set of Conda C/C++/Fortran compilers is not needed
+for the system-compiler route used here.
+
+Python venv instead of Conda
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+On Ubuntu 22.04/24.04, use the system Python and the ``python3-venv`` package
+installed above:
 
 .. code-block:: bash
 
@@ -83,6 +121,22 @@ environment:
    python -m pip install --upgrade pip
    python -m pip install 'conan>=2,<3' 'cmake>=3.24,<4' ninja \
      particle==0.25.1 hepunits==2.4.1 numpy==1.26.4 pyyaml lxml
+
+Verify the active tools
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For either environment, check:
+
+.. code-block:: bash
+
+   python -c 'import particle, hepunits, numpy; print("Build Python packages OK")'
+   cmake --version
+   conan --version
+   "$CXX" --version
+   "$FC" --version
+
+Require Conan 2 and CMake 3.24--3.x. ``particle`` and ``hepunits`` are build
+dependencies; plotting packages are optional and can be installed later.
 
 Get the source
 --------------
@@ -102,7 +156,10 @@ Use a recursive clone so the required submodules are present:
    conan remote list
 
 A leading ``-`` in submodule status indicates a missing submodule; run
-``git submodule update --init --recursive``. Check that the Conan compiler
+``git submodule update --init --recursive``. Use a recursive clone instead of
+a GitHub source ZIP, which omits the submodules. The helper detects a Conan
+default profile only when it is missing; it does not replace an existing one.
+Check that the Conan compiler
 version matches the active C++ compiler. With GCC, the profile should use
 ``libstdc++11``. If ConanCenter is absent, add it once:
 
@@ -114,6 +171,9 @@ The helper exports this repository's dependency recipes and prepares the model
 data. IGRF14 coefficients are bundled and installed in the normal ``GeoMag``
 resource directory. Do not combine headers from these recipes with unrelated
 older PROPOSAL libraries.
+The first build needs network access for dependencies and model data. Pythia
+and TAUOLA are also downloaded and built by CMake in the default configuration;
+copying another machine's build directory is not part of this procedure.
 
 Build the selected backend
 --------------------------
@@ -144,6 +204,29 @@ installed compiler version.
 
    nvidia-smi
    nvcc --version
+
+If the toolkit is missing, follow `NVIDIA's installation and host-compiler
+requirements <https://docs.nvidia.com/cuda/archive/12.8.1/cuda-installation-guide-linux/index.html>`_.
+For the Conda environment above, CUDA 12.8.1 is one option covering the listed
+Volta through Blackwell build targets:
+
+.. code-block:: bash
+
+   conda install --override-channels -c nvidia/label/cuda-12.8.1 -c conda-forge cuda
+   nvcc --version
+
+This installs development tools, not a system GPU driver. Under WSL2, use the
+Windows NVIDIA driver and follow `NVIDIA's WSL instructions
+<https://docs.nvidia.com/cuda/wsl-user-guide/index.html>`_; do not install a
+Linux display driver inside WSL. Keep toolkit headers, libraries and ``nvcc``
+from the same installation. A runtime-only package is insufficient to compile.
+V100/V100S require CUDA 12.x compilation support; RTX 50 requires CUDA 12.8 or
+newer. The helper checks the selected compiler's supported target architectures.
+
+Once the driver and compiler are available, build from the C8 source directory:
+
+.. code-block:: bash
+
    bash tools/build_kokkos.sh cuda --check
    C8_BUILD_JOBS=1 bash tools/build_kokkos.sh cuda
 
@@ -194,8 +277,7 @@ mismatches; inspect ``conan profile show`` for inherited custom profiles.
 ``--check`` verifies build prerequisites without requiring a working GPU. It is
 separate from ``tools/check_hip_runtime.py`` and the eventual event test.
 
-The
-``hip-vega90a`` profile is an example for a different ROCm/compiler setup;
+The ``hip-vega90a`` profile is an example for a different ROCm/compiler setup;
 it is not a universal HIP profile. The account also needs access to the GPU
 device files, normally ``/dev/kfd`` and ``/dev/dri/renderD*``. Ask the system
 administrator if compilation works but device access is denied.
@@ -218,6 +300,122 @@ With the default workspace, the result is:
 ``C8_WORKSPACE`` changes the build/install root, while ``CONAN_HOME`` changes
 Conan's separate cache. Set these before building when using another disk.
 Use separate build directories after changing toolchain or GPU architecture.
+
+The helper prints the native executable and model-data paths on successful
+completion. It performs installation as part of the build command; no separate
+``sudo make install`` is required for this user-owned workspace.
+
+.. _installation-restore-environment:
+
+Restore the environment in a new terminal
+-----------------------------------------
+
+For the Miniconda setup above:
+
+.. code-block:: bash
+
+   source "$HOME/miniconda3/etc/profile.d/conda.sh"
+   conda activate corsika8
+
+For venv, use this instead:
+
+.. code-block:: bash
+
+   source "$HOME/venvs/corsika8/bin/activate"
+
+Then restore the common settings:
+
+.. code-block:: bash
+
+   export CC=/usr/bin/gcc
+   export CXX=/usr/bin/g++
+   export FC=/usr/bin/gfortran
+   source "$HOME/.config/corsika8/fluka.sh"
+
+Use your actual Conda and compiler paths if they differ. Omit the FLUKA source
+command only for a build explicitly configured without FLUKA. For HIP, also
+source the same ROCm/DTK environment used for the build. Include these commands
+in batch-job scripts too, before selecting the executable and model-data path.
+
+Check the installed program
+---------------------------
+
+For the OpenMP installation:
+
+.. code-block:: bash
+
+   export C8_INSTALL="$HOME/corsika8-workspace/install/openmp"
+   export CORSIKA_DATA="$C8_INSTALL/share/corsika/data"
+   test -x "$C8_INSTALL/bin/c8_air_shower"
+   ldd "$C8_INSTALL/bin/c8_air_shower"
+   "$C8_INSTALL/bin/c8_air_shower" --help
+
+Use ``install/cuda`` or ``install/hip`` for the backend you built. Resolve any
+``not found`` libraries before running. A successful ``--help`` only checks
+the executable and option parser: continue with :doc:`first-shower` and the
+:ref:`FLUKA proton-shower check <fluka-hadronic-check>` to check model
+initialization and event completion. The first event can take longer while
+PROPOSAL tables are prepared.
+
+From the source directory, run the tests for the installed backend:
+
+.. code-block:: bash
+
+   ctest --test-dir ../build/openmp --output-on-failure -j1
+
+Adapt the build path if ``C8_WORKSPACE`` differs. CUDA/HIP tests need the
+matching GPU and runtime environment. Keep the first failure's full output
+when diagnosing a build or test; rerunning with more compile jobs will not
+resolve missing dependencies or insufficient memory.
+
+Common installation failures
+----------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 33 67
+
+   * - Symptom
+     - Action
+   * - ``conan``, ``cmake`` or a Python module is missing
+     - Restore the selected Conda/venv environment and repeat the tool checks.
+   * - FLUKA library or runtime data cannot be found
+     - Follow :doc:`fluka`; check both archives, ``FLUPRO`` and any cached
+       ``C8_FLUKALIB`` path.
+   * - CUDA compilation cannot find ``nvcc`` or rejects the GPU target
+     - Install a development toolkit supporting that target and verify its
+       host-compiler requirements. Check the driver separately.
+   * - HIP compiles but cannot see a device
+     - Restore ROCm/DTK, run ``tools/check_hip_runtime.py`` and check the
+       system driver and device-file permissions.
+   * - Compiler is killed or disk space runs out
+     - Use ``C8_BUILD_JOBS=1`` and inspect RAM, disk and Conan-cache space.
+       On WSL check the host Windows drive as well.
+   * - Model or geomagnetic data are missing
+     - Check submodules and point ``CORSIKA_DATA`` to the selected backend's
+       installed ``share/corsika/data`` directory.
+   * - Output directory already exists
+     - Choose a new ``--filename``; do not create the final output directory
+       before starting the event.
+
+Update an existing installation
+-------------------------------
+
+Inspect ``git status`` and preserve local changes before updating. With the
+build environment restored, run from the source directory:
+
+.. code-block:: bash
+
+   git pull --ff-only
+   git submodule update --init --recursive
+   bash tools/build_kokkos.sh openmp --check
+   C8_BUILD_JOBS=1 bash tools/build_kokkos.sh openmp
+
+Use the backend you installed. For HIP, restore its profile selection too.
+Rebuild and install the complete backend so the executable, libraries and
+device helper remain consistent; do not replace only the binary in an older
+installation. Use a new build directory after changing the compiler or GPU
+architecture.
 
 Continue with :doc:`first-shower` to select the executable and runtime data.
 The `build helper

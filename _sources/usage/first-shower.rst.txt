@@ -9,7 +9,9 @@ throughput, and a small radio signal is not a validation failure by itself.
 Set the runtime paths
 ---------------------
 
-Choose the installation you built. For OpenMP:
+If this is a new terminal, first :ref:`restore the build/runtime environment
+<installation-restore-environment>`. Choose the installation you built.
+For OpenMP:
 
 .. code-block:: bash
 

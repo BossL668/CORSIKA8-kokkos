@@ -7,18 +7,23 @@ radio configuration supplies the optical model needed between an emission
 segment and an observer. Exporting a transport environment therefore does not
 automatically provide a radio propagator for every geometry.
 
-The ordinary ``RadioAccumulator`` supports the flat-atmosphere and homogeneous
-configurations described below. Firn propagation uses separate interfaces under
+The ordinary ``RadioAccumulator`` supports the flat-atmosphere,
+spherical-atmosphere and homogeneous configurations described below.
+Firn propagation uses separate interfaces under
 ``corsika/kokkos/radio/firn/``. These interfaces share cascade track delivery,
 but do not use the ordinary accumulator's propagation snapshot.
 
 .. note::
 
-   This page describes source support at `d5297c43
+   Except for the later spherical-atmosphere addition, this page describes
+   source support at `d5297c43
    <https://github.com/BossL668/CORSIKA8-kokkos/tree/d5297c43c041a22b43c65c322d9b51bc7ec8e397>`_.
    Supported configuration, numerical agreement and independent physical
    validation are separate requirements; the tests listed below establish
    specific numerical comparisons, not universal validity in complex media.
+   The spherical-atmosphere entry follows the subsequent implementation and
+   validation recorded at `1acdc48b
+   <https://github.com/BossL668/CORSIKA8-kokkos/tree/1acdc48bb79ac45424cf861a3686824fcedb1fe0>`_.
 
 Supported configurations
 ------------------------
@@ -39,6 +44,11 @@ Supported configurations
      - ``RadioAccumulator`` with
        ``make_homogeneous_radio_config``.
      - Constant refractive index along the entire source–observer path.
+   * - Spherical atmosphere
+     - ``RadioAccumulator`` with ``atmosphere::make_spherical_radio_config``.
+     - Straight rays with radial heights and slant-integrated refractivity.
+       Select ``--radio-propagator curved``; see the `spherical radio guide
+       <https://github.com/BossL668/CORSIKA8-kokkos/blob/1acdc48bb79ac45424cf861a3686824fcedb1fe0/documentation/spherical_radio_propagation.rst>`_.
    * - Firn geometrical optics
      - ``CoherentStratifiedGOBackend`` or
        ``IGeometricalOpticsAccumulator``.
