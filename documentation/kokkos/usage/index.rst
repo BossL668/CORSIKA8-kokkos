@@ -13,8 +13,8 @@ without confusing execution settings with physics settings.
    (12 November 2026). They describe ``c8_air_shower``. For another revision,
    check its installed ``--help`` and matching source. These examples are a
    starting configuration, not a physics-validation or performance benchmark.
-   The :doc:`fluka` installation instructions were updated on 1 December 2026
-   against the publisher's guidance and the current FLUKA interface.
+   The :doc:`fluka` download and installation instructions follow the official
+   C8 README and FLUKA manual, checked on 3 December 2026.
    The :doc:`installation` walkthrough was expanded on 3 December 2026 and
    checked against the build helper at ``1acdc48b``; its prerequisite checks
    do not substitute for a complete build and event test on a new machine.

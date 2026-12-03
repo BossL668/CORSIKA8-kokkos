@@ -27,10 +27,8 @@ Use ``install/cuda`` or ``install/hip`` for a GPU executable. Retain the
 compatible runtime environment. The environment file above is created in
 :doc:`fluka`; if using another installation, set ``FLUPRO`` to its complete
 library/data directory instead. Omit that command only for a build explicitly
-configured without FLUKA. A separate :ref:`FLUKA hadronic check
-<fluka-hadronic-check>` uses a proton shower to exercise the hadronic setup.
-For HIP,
-source the site's ROCm/DTK environment and check the installed device helper:
+configured without FLUKA. For HIP, source the site's ROCm/DTK environment
+and check the installed device helper:
 
 .. code-block:: bash
 

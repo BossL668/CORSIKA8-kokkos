@@ -37,26 +37,15 @@ On Ubuntu, install the host tools:
 On a cluster, use the site's matching compiler modules. Keep these compilers
 consistent with the Conan profile, including when Conda supplies the build tools.
 
-FLUKA is enabled by default for OpenMP, CUDA and HIP. Before continuing, follow
-:doc:`fluka`: register at the publisher, choose a matching Linux/GFortran binary
-and data package, extract both into one installation directory, and run the
-supplied makefile. The helper does not download this separately licensed
-dependency. The guide explains release selection, compiler/glibc compatibility,
-directory layout and how to diagnose missing libraries or data.
-
-After completing that guide, restore and check the installation:
+FLUKA is enabled by default for OpenMP, CUDA and HIP. Follow :doc:`fluka` to
+register, download the Linux 64-bit GFortran binary and its matching data
+archive, extract both into one directory, and run ``make``. That page gives
+the download link and filename formats. Then load the environment file it
+creates:
 
 .. code-block:: bash
 
    source "$HOME/.config/corsika8/fluka.sh"
-   test -r "$FLUPRO/libflukahp.a"
-   ar t "$FLUPRO/libflukahp.a" | grep -x ndmhep.o
-
-The archive check must print ``ndmhep.o``. ``FLUPRO`` names the complete
-installation directory, while ``C8_FLUKALIB`` can explicitly select its
-``libflukahp.a`` file. Keep the matching data under ``FLUPRO`` at runtime too;
-C8's ``CORSIKA_DATA`` directory does not replace it. The :doc:`fluka` guide
-also supplies a proton-shower check after C8 has been installed.
 
 For an intentional build without FLUKA, append ``-DWITH_FLUKA=OFF`` to both the
 check and build commands below. The air application then uses UrQMD for its
@@ -184,8 +173,7 @@ resolves dependencies, configures, compiles and installs the program.
 
 The helper defaults to FLUKA enabled. To specify the library explicitly, add
 ``-DWITH_FLUKA=ON -DC8_FLUKALIB="$FLUPRO/libflukahp.a"`` to both the check
-and build commands. Configuration must report ``FLUKA support is enabled.``
-See :doc:`fluka` for cached-path checks when changing FLUKA installations.
+and build commands.
 
 **CPU / OpenMP**
 
@@ -352,10 +340,8 @@ For the OpenMP installation:
 
 Use ``install/cuda`` or ``install/hip`` for the backend you built. Resolve any
 ``not found`` libraries before running. A successful ``--help`` only checks
-the executable and option parser: continue with :doc:`first-shower` and the
-:ref:`FLUKA proton-shower check <fluka-hadronic-check>` to check model
-initialization and event completion. The first event can take longer while
-PROPOSAL tables are prepared.
+the executable and option parser: continue with :doc:`first-shower` to run
+an event. The first event can take longer while PROPOSAL tables are prepared.
 
 From the source directory, run the tests for the installed backend:
 
