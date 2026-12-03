@@ -204,23 +204,14 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w
 </div>
 <p>On a cluster, use the site’s matching compiler modules. Keep these compilers
 consistent with the Conan profile, including when Conda supplies the build tools.</p>
-<p>FLUKA is enabled by default for OpenMP, CUDA and HIP. Before continuing, follow
-<a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a>: register at the publisher, choose a matching Linux/GFortran binary
-and data package, extract both into one installation directory, and run the
-supplied makefile. The helper does not download this separately licensed
-dependency. The guide explains release selection, compiler/glibc compatibility,
-directory layout and how to diagnose missing libraries or data.</p>
-<p>After completing that guide, restore and check the installation:</p>
+<p>FLUKA is enabled by default for OpenMP, CUDA and HIP. Follow <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> to
+register, download the Linux 64-bit GFortran binary and its matching data
+archive, extract both into one directory, and run <code class="docutils literal notranslate"><span class="pre">make</span></code>. That page gives
+the download link and filename formats. Then load the environment file it
+creates:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/corsika8/fluka.sh"</span>
-<span class="nb">test</span><span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span>
-ar<span class="w"> </span>t<span class="w"> </span><span class="s2">"</span><span class="nv">$FLUPRO</span><span class="s2">/libflukahp.a"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-x<span class="w"> </span>ndmhep.o
 </pre></div>
 </div>
-<p>The archive check must print <code class="docutils literal notranslate"><span class="pre">ndmhep.o</span></code>. <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> names the complete
-installation directory, while <code class="docutils literal notranslate"><span class="pre">C8_FLUKALIB</span></code> can explicitly select its
-<code class="docutils literal notranslate"><span class="pre">libflukahp.a</span></code> file. Keep the matching data under <code class="docutils literal notranslate"><span class="pre">FLUPRO</span></code> at runtime too;
-C8’s <code class="docutils literal notranslate"><span class="pre">CORSIKA_DATA</span></code> directory does not replace it. The <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> guide
-also supplies a proton-shower check after C8 has been installed.</p>
 <p>For an intentional build without FLUKA, append <code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=OFF</span></code> to both the
 check and build commands below. The air application then uses UrQMD for its
 low-energy hadronic model, so the physics configuration changes.</p>
@@ -325,8 +316,7 @@ without fetching dependencies or compiling. The full command prepares data,
 resolves dependencies, configures, compiles and installs the program.</p>
 <p>The helper defaults to FLUKA enabled. To specify the library explicitly, add
 <code class="docutils literal notranslate"><span class="pre">-DWITH_FLUKA=ON</span> <span class="pre">-DC8_FLUKALIB=&quot;$FLUPRO/libflukahp.a&quot;</span></code> to both the check
-and build commands. Configuration must report <code class="docutils literal notranslate"><span class="pre">FLUKA</span> <span class="pre">support</span> <span class="pre">is</span> <span class="pre">enabled.</span></code>
-See <a class="reference internal" href="fluka.html"><span class="doc">Install and configure FLUKA</span></a> for cached-path checks when changing FLUKA installations.</p>
+and build commands.</p>
 <p><strong>CPU / OpenMP</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp<span class="w"> </span>--check
 <span class="nv">C8_BUILD_JOBS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>tools/build_kokkos.sh<span class="w"> </span>openmp
@@ -457,10 +447,8 @@ ldd<span class="w"> </span><span class="s2">"</span><span class="nv">$C8_INSTALL
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">install/cuda</span></code> or <code class="docutils literal notranslate"><span class="pre">install/hip</span></code> for the backend you built. Resolve any
 <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">found</span></code> libraries before running. A successful <code class="docutils literal notranslate"><span class="pre">--help</span></code> only checks
-the executable and option parser: continue with <a class="reference internal" href="first-shower.html"><span class="doc">Run a first shower</span></a> and the
-<a class="reference internal" href="fluka.html#fluka-hadronic-check"><span class="std std-ref">FLUKA proton-shower check</span></a> to check model
-initialization and event completion. The first event can take longer while
-PROPOSAL tables are prepared.</p>
+the executable and option parser: continue with <a class="reference internal" href="first-shower.html"><span class="doc">Run a first shower</span></a> to run
+an event. The first event can take longer while PROPOSAL tables are prepared.</p>
 <p>From the source directory, run the tests for the installed backend:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>../build/openmp<span class="w"> </span>--output-on-failure<span class="w"> </span>-j1
 </pre></div>
