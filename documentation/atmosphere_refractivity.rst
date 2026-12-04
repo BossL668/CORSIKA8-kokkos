@@ -4,6 +4,35 @@ Atmospheric refractivity
 The air application supports either Gladstone--Dale scaling with the selected
 five-layer atmosphere or an independently supplied refractivity table.
 
+Site and magnetic field
+-----------------------
+
+The geographic site is independent of the density and refractivity models.
+``--site-latitude`` and ``--site-longitude`` specify degrees north and east,
+respectively; ``--observation-level`` supplies the altitude in metres used for
+IGRF evaluation as well as the observation plane. For example::
+
+  --atmosphere USStdBK --observation-level 2650 \
+  --site-latitude 42.93333333333333 --site-longitude 86.68333333333332 \
+  --geomagnetic-model IGRF14 --geomagnetic-year 2027
+
+Changing the density profile, refractivity table, or sea-level refractive index
+does not select a different geographic site. The native and Kokkos paths use
+the same field evaluated at that site. Latitude and longitude default to
+42.5527 and 86.4153816422 degrees. IGRF altitude now follows the observation
+level (default 0 m), replacing the previously fixed 2680.444195 m; specify
+``--observation-level 2680.444195`` to reproduce the old IGRF evaluation height.
+The default ``--geomagnetic-model constant`` retains its fixed field and does
+not evaluate IGRF.
+
+The integration regression ``tests/application_support/check_air_site.py``
+accepts ``--binary`` (an OpenMP air application) and ``--output`` (a new test
+directory). With PyYAML and the normal application runtime data configured,
+it checks the recorded field against the 2650 m IGRF14 reference, changes
+refractivity independently, and checks the default coordinates and altitude.
+``--second-atmosphere`` additionally checks another density model, when
+available in the application.
+
 Gladstone--Dale
 --------------
 

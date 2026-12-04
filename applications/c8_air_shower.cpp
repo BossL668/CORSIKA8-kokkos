@@ -317,6 +317,16 @@ int main(int argc, char** argv) try {
       ->group("Config");
   std::string geomagnetic_model{"constant"};
   double geomagnetic_year{2027.};
+  double siteLatitudeDeg{42.5527};
+  double siteLongitudeDeg{86.4153816422};
+  app.add_option("--site-latitude", siteLatitudeDeg,
+                 "Geographic latitude for IGRF evaluation (degrees north)")
+      ->check(CLI::Range(-90., 90.))
+      ->group("Config");
+  app.add_option("--site-longitude", siteLongitudeDeg,
+                 "Geographic longitude for IGRF evaluation (degrees east)")
+      ->check(CLI::Range(-180., 180.))
+      ->group("Config");
   app.add_option("--geomagnetic-model", geomagnetic_model,
                  "Magnetic field: original constant field, or an explicit IGRF scene")
       ->check(CLI::IsMember({"constant", "IGRF13", "IGRF14"}))
@@ -532,10 +542,8 @@ int main(int argc, char** argv) try {
   Point const center{rootCS, 0_m, 0_m, 0_m};
   Point const surface_{rootCS, 0_m, 0_m, constants::EarthRadius::Mean};
 
-  // Keep the reference CPU and CUDA backends on the same 21CMA field.
-  double const cma21_latitude_deg = 42.5527;
-  double const cma21_longitude_deg = 86.4153816422;
-  double const cma21_altitude_m = 2680.444195;
+  // Site coordinates are independent of the density and refractivity models.
+  double const siteAltitudeM = app["--observation-level"]->as<double>();
   MagneticFieldVector cma21_field{rootCS, 50_uT, 0_T, 0_T};
   if (geomagnetic_model != "constant") {
     auto const geomagnetic_path = corsika_data("GeoMag/" + geomagnetic_model + ".COF");
@@ -545,8 +553,10 @@ int main(int argc, char** argv) try {
       return EXIT_FAILURE;
     }
     GeomagneticModel igrf(center, geomagnetic_path);
-    cma21_field = igrf.getField(geomagnetic_year, cma21_altitude_m * 1_m,
-                                cma21_latitude_deg, cma21_longitude_deg);
+    cma21_field = igrf.getField(geomagnetic_year, siteAltitudeM * 1_m, siteLatitudeDeg,
+                                siteLongitudeDeg);
+    CORSIKA_LOG_INFO("IGRF site: latitude {} deg, longitude {} deg, altitude {} m",
+                     siteLatitudeDeg, siteLongitudeDeg, siteAltitudeM);
   }
 
   // Both native transport and Kokkos export consume this same environment.
@@ -655,9 +665,9 @@ int main(int argc, char** argv) try {
   air::RunEnvironmentConfig run_environment{
       geomagnetic_model,
       geomagnetic_year,
-      cma21_latitude_deg,
-      cma21_longitude_deg,
-      cma21_altitude_m,
+      siteLatitudeDeg,
+      siteLongitudeDeg,
+      siteAltitudeM,
       {cma21_field.getX(rootCS) / 1_T, cma21_field.getY(rootCS) / 1_T,
        cma21_field.getZ(rootCS) / 1_T},
       app["--max-deflection-angle"]->as<double>(),
